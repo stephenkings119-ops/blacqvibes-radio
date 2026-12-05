@@ -1,0 +1,56 @@
+export const homePageContent = {
+  hero: {
+    eyebrow: "ONLINE RADIO · MUSIC · ENTERTAINMENT",
+    accent: "RADIO",
+    imageSrc: null,
+  },
+  radioFeature: {
+    eyebrow: "THE BROADCAST",
+    title: "FEATURED",
+    accent: "RADIO.",
+    description:
+      "Online radio from Eldoret, Kenya. Use the persistent player to listen when the public stream is available.",
+  },
+  sections: [
+    {
+      actionLabel: "ALL SHOWS",
+      actionTo: "/shows",
+      dataKey: "featuredShows",
+      emptyMessage: "Show and presenter features will appear here when published.",
+      eyebrow: "ON THE FREQUENCY",
+      kind: "shows",
+      title: "FEATURED SHOWS",
+    },
+    {
+      actionLabel: "ALL PODCASTS",
+      actionTo: "/podcasts",
+      dataKey: "latestPodcasts",
+      emptyMessage: "The latest podcast episodes will appear here when published.",
+      eyebrow: "LISTEN ON DEMAND",
+      kind: "podcasts",
+      title: "LATEST PODCASTS",
+    },
+    {
+      actionLabel: "ALL MIXES",
+      actionTo: "/mixes",
+      dataKey: "featuredMixes",
+      emptyMessage: "Featured DJ mixes will appear here when published.",
+      eyebrow: "CURATED FOR YOUR FREQUENCY",
+      kind: "mixes",
+      title: "FEATURED MIXES",
+    },
+    {
+      actionLabel: "ALL NEWS",
+      actionTo: "/news",
+      dataKey: "latestNews",
+      emptyMessage: "The latest station news will appear here when published.",
+      eyebrow: "STAY INFORMED",
+      kind: "news",
+      title: "LATEST NEWS",
+    },
+  ],
+  featuredShows: [],
+  latestPodcasts: [],
+  featuredMixes: [],
+  latestNews: [],
+};

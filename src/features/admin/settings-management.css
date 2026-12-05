@@ -1,0 +1,20 @@
+.settings-management { gap: 1rem; }
+.settings-readonly { border-color: rgb(208 24 54 / 28%); }
+.settings-readonly h2, .settings-panel__intro h2 { margin: 0.3rem 0; font-family: var(--font-display); font-size: 1.55rem; font-weight: 400; }
+.settings-readonly p, .settings-panel__intro p { max-width: 48rem; margin: 0; color: #999; font-size: 0.68rem; line-height: 1.55; }
+.settings-panel { display: grid; gap: 0.9rem; }
+.settings-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.settings-form__wide { grid-column: 1 / -1; }
+.settings-form .admin-field { display: grid; gap: 0.35rem; color: #aaa; font-size: 0.68rem; }
+.settings-form .admin-field input, .settings-form .admin-field textarea { width: 100%; min-height: 2.65rem; border: 1px solid rgb(255 255 255 / 15%); border-radius: 0.12rem; background: #090909; padding: 0.6rem 0.72rem; color: #f7f7f7; font: inherit; font-size: 0.76rem; }
+.settings-form .admin-field textarea { min-height: 6rem; resize: vertical; }
+.settings-form .admin-field input:focus, .settings-form .admin-field textarea:focus { border-color: #d01836; outline: 2px solid rgb(208 24 54 / 25%); outline-offset: 1px; }
+.settings-form__actions { display: flex; justify-content: flex-end; border-top: 1px solid rgb(255 255 255 / 10%); padding-top: 0.75rem; }
+.settings-form--radio { grid-template-columns: minmax(0, 1fr); }
+.settings-form--radio .content-note { margin-top: -0.35rem; }
+
+@media (max-width: 42rem) {
+  .settings-form { grid-template-columns: 1fr; }
+  .settings-form__wide { grid-column: auto; }
+}
+.settings-unsaved { border: 1px solid rgb(230 170 60 / 45%); background: rgb(230 170 60 / 9%); color: #f0c878; padding: .7rem .9rem; }

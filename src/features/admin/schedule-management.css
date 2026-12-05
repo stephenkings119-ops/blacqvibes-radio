@@ -1,0 +1,384 @@
+.schedule-management__toolbar {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) repeat(3, minmax(9rem, 1fr)) auto auto;
+  align-items: end;
+  gap: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 9%);
+  background: #111;
+  padding: 1rem;
+}
+
+.schedule-management .admin-field input,
+.schedule-management .admin-field select,
+.schedule-editor .admin-field input,
+.schedule-editor .admin-field select {
+  width: 100%;
+  min-height: 2.8rem;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 0.12rem;
+  background: #090909;
+  padding: 0.65rem 0.75rem;
+  color: #f7f7f7;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.schedule-management .admin-field input:focus,
+.schedule-management .admin-field select:focus,
+.schedule-editor .admin-field input:focus,
+.schedule-editor .admin-field select:focus {
+  border-color: #d01836;
+  outline: 2px solid rgb(208 24 54 / 25%);
+  outline-offset: 1px;
+}
+
+.schedule-management .admin-field select,
+.schedule-editor .admin-field select {
+  color-scheme: dark;
+}
+
+.schedule-management__view-toggle {
+  display: flex;
+  min-height: 2.8rem;
+  border: 1px solid rgb(255 255 255 / 15%);
+}
+
+.schedule-management__view-toggle button {
+  border: 0;
+  background: transparent;
+  padding-inline: 0.75rem;
+  color: #aaa;
+  font: inherit;
+  font-size: 0.7rem;
+}
+
+.schedule-management__view-toggle button.is-active {
+  background: #c8102e;
+  color: #fff;
+}
+
+.schedule-management__success {
+  border-color: rgb(103 196 136 / 45%);
+  background: rgb(32 105 60 / 14%);
+  color: #b7edc9;
+}
+
+.schedule-management__state {
+  display: grid;
+  min-height: 11rem;
+  align-content: center;
+  gap: 0.55rem;
+}
+
+.schedule-management__state h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 400;
+}
+
+.schedule-management__state p {
+  margin: 0;
+  color: #999;
+  font-size: 0.75rem;
+}
+
+.schedule-management__count {
+  color: #898989;
+  font-size: 0.68rem;
+}
+
+.schedule-management__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.schedule-card {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  padding: 1rem;
+}
+
+.schedule-card__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.schedule-card__heading > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.schedule-card__heading h2 {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  font-weight: 400;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.schedule-card__details {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.schedule-card__details > div {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.schedule-card__details dt {
+  color: #777;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.schedule-card__details dd {
+  min-width: 0;
+  margin: 0;
+  color: #c4c4c4;
+  font-size: 0.68rem;
+  overflow-wrap: anywhere;
+}
+
+.schedule-card__link {
+  color: #ddd;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.schedule-card__link span {
+  color: #c8102e;
+}
+
+.schedule-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.schedule-week__day {
+  min-width: 0;
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: #111;
+  padding: 0.65rem;
+}
+
+.schedule-week__day h2 {
+  margin: 0 0 0.65rem;
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  padding-bottom: 0.55rem;
+  color: #eee;
+  font-size: 0.73rem;
+}
+
+.schedule-week__slots {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.schedule-week__slot {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  border-left: 2px solid #c8102e;
+  background: #1a1a1a;
+  padding: 0.55rem;
+}
+
+.schedule-week__slot--inactive {
+  border-left-color: #777;
+  opacity: 0.7;
+}
+
+.schedule-week__slot > span {
+  color: #e85a70;
+  font-size: 0.58rem;
+  font-weight: 800;
+}
+
+.schedule-week__slot strong {
+  font-size: 0.66rem;
+  overflow-wrap: anywhere;
+}
+
+.schedule-week__slot small,
+.schedule-week__empty {
+  margin: 0;
+  color: #999;
+  font-size: 0.58rem;
+  overflow-wrap: anywhere;
+}
+
+.schedule-week__slot button {
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0 0;
+  color: #ddd;
+  font: inherit;
+  font-size: 0.58rem;
+  text-decoration: underline;
+}
+
+.schedule-editor__backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  background: rgb(0 0 0 / 78%);
+  padding: 1rem;
+}
+
+.schedule-editor {
+  width: min(100%, 42rem);
+  max-height: min(92svh, 58rem);
+  overflow-y: auto;
+  border: 1px solid rgb(255 255 255 / 12%);
+  background: #111;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 55%);
+}
+
+.schedule-editor__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.8rem;
+}
+
+.schedule-editor__header h2 {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+}
+
+.schedule-editor__form {
+  display: grid;
+  gap: 1rem;
+}
+
+.schedule-editor__form .admin-field small {
+  color: #8d8d8d;
+  font-size: 0.65rem;
+  line-height: 1.4;
+}
+
+.schedule-editor__days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  min-width: 0;
+  border: 1px solid rgb(255 255 255 / 12%);
+  padding: 0.85rem;
+}
+
+.schedule-editor__days legend {
+  padding-inline: 0.35rem;
+  color: #eee;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.schedule-editor__days label,
+.schedule-editor__active {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #aaa;
+  font-size: 0.68rem;
+}
+
+.schedule-editor__days input,
+.schedule-editor__active input {
+  accent-color: #d01836;
+}
+
+.schedule-editor__days small {
+  flex-basis: 100%;
+  color: #e85a70;
+  font-size: 0.65rem;
+}
+
+.schedule-editor__times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.schedule-editor__warning {
+  border-color: rgb(240 160 60 / 45%);
+  background: rgb(120 70 15 / 14%);
+}
+
+.schedule-editor__warning ul {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+.schedule-editor__warning small {
+  color: #bbb;
+  font-size: 0.64rem;
+}
+
+.schedule-editor__actions {
+  position: sticky;
+  bottom: -1px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+  background: #111;
+  padding: 0.8rem 0 0.1rem;
+}
+
+@media (max-width: 70rem) {
+  .schedule-management__toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .schedule-week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 42rem) {
+  .schedule-management__toolbar,
+  .schedule-management__list,
+  .schedule-editor__times {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .schedule-week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .schedule-card {
+    padding: 0.75rem;
+  }
+}
+
+@media (max-width: 25rem) {
+  .schedule-week {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,46 @@
+:root {
+  color-scheme: dark;
+
+  --color-midnight: #090909;
+  --color-charcoal: #171717;
+  --color-crimson: #c8102e;
+  --color-white: #ffffff;
+  --color-silver: #a3a3a3;
+  --color-muted: #777777;
+  --color-border: rgb(255 255 255 / 12%);
+  --color-border-strong: rgb(255 255 255 / 22%);
+  --color-surface-raised: #202020;
+
+  --font-display: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+  --font-body: Inter, "Segoe UI", Arial, sans-serif;
+  --type-xs: 0.6875rem;
+  --type-sm: 0.8125rem;
+  --type-base: 1rem;
+  --type-lg: 1.125rem;
+  --type-xl: 1.5rem;
+  --type-2xl: clamp(2.25rem, 5vw, 4.5rem);
+  --type-hero: clamp(3.5rem, 10vw, 8.5rem);
+  --line-tight: 0.92;
+  --line-body: 1.65;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-pill: 999px;
+  --content-width: 82rem;
+  --page-gutter: clamp(1.125rem, 5vw, 4.5rem);
+  --shadow-player: 0 1rem 3rem rgb(0 0 0 / 48%);
+  --glow-crimson: 0 0 2rem rgb(200 16 46 / 18%);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 160ms;
+  --duration-normal: 280ms;
+}

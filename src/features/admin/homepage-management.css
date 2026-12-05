@@ -1,0 +1,25 @@
+.homepage-management { gap: 1rem; }
+.homepage-preview { display: grid; gap: 1rem; }
+.homepage-preview__heading, .homepage-slot__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.homepage-preview__heading h2, .homepage-slot__header h2 { margin: 0.3rem 0; font-family: var(--font-display); font-size: 1.55rem; font-weight: 400; }
+.homepage-preview__heading p, .homepage-slot__header p, .homepage-preview__slot p, .homepage-slot__empty { margin: 0; color: #999; font-size: 0.68rem; line-height: 1.5; }
+.homepage-preview__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.homepage-preview__slot { min-width: 0; border: 1px solid rgb(255 255 255 / 10%); background: #0a0a0a; padding: 0.85rem; }
+.homepage-preview__slot h3 { margin: 0 0 0.55rem; color: #eee; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.homepage-preview__slot ol { display: grid; gap: 0.35rem; margin: 0; padding-left: 1.2rem; color: #bbb; font-size: 0.67rem; }
+.homepage-preview__slot li { padding-left: 0.2rem; overflow-wrap: anywhere; }
+.homepage-slot-list { display: grid; gap: 0.8rem; }
+.homepage-slot { display: grid; gap: 0.8rem; }
+.homepage-slot__header > div { min-width: 0; }
+.homepage-slot__header p { max-width: 42rem; }
+.homepage-placement-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.homepage-placement { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid rgb(255 255 255 / 9%); background: #0a0a0a; padding: 0.75rem; }
+.homepage-placement.is-inactive { opacity: 0.7; }
+.homepage-placement__details { display: grid; min-width: 0; gap: 0.3rem; }
+.homepage-placement__details strong { color: #f2f2f2; font-size: 0.78rem; overflow-wrap: anywhere; }
+.homepage-editor { width: min(100%, 38rem); }
+
+@media (max-width: 42rem) {
+  .homepage-preview__grid { grid-template-columns: 1fr; }
+  .homepage-preview__heading, .homepage-slot__header, .homepage-placement { align-items: stretch; flex-direction: column; }
+}

@@ -1,0 +1,361 @@
+.live-radio-page {
+  background: #080808;
+  color: #ffffff;
+}
+
+.live-radio {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  background:
+    radial-gradient(ellipse at 86% 16%, rgb(200 16 46 / 10%), transparent 34%),
+    #080808;
+  padding-block: clamp(3rem, 8vw, 7rem);
+}
+
+.live-radio__inner {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.live-radio__intro {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+.live-radio__eyebrow {
+  margin: 0;
+  color: #a3a3a3;
+  font-size: var(--type-xs);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.live-radio__eyebrow span {
+  padding-inline: var(--space-2);
+  color: #c8102e;
+}
+
+.live-radio__title {
+  display: grid;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.75rem, 15vw, 7rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.82;
+}
+
+.live-radio__title span {
+  color: #c8102e;
+}
+
+.live-radio__description {
+  max-width: 39rem;
+  margin: 0;
+  color: #a3a3a3;
+  font-size: var(--type-base);
+}
+
+.live-radio__console {
+  display: grid;
+  gap: var(--space-5);
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-top: 2px solid #c8102e;
+  background: #171717;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 36%);
+  padding: var(--space-4);
+}
+
+.live-radio__console-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  padding-bottom: var(--space-4);
+}
+
+.live-radio__station,
+.live-radio__track-label {
+  color: #a3a3a3;
+  font-size: var(--type-xs);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.live-radio__now-playing {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.live-radio__artwork {
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 1;
+  max-width: 24rem;
+  place-items: center;
+  background: #0e0e0e;
+}
+
+.live-radio__artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.live-radio__artwork-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  border: 1px solid rgb(255 255 255 / 8%);
+  color: #a3a3a3;
+}
+
+.live-radio__artwork-placeholder > span {
+  color: rgb(255 255 255 / 18%);
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 18vw, 7rem);
+  line-height: 0.9;
+}
+
+.live-radio__artwork-placeholder small {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.live-radio__track {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.live-radio__track-label {
+  color: #c8102e;
+}
+
+.live-radio__track h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 3.75rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.live-radio__track p {
+  margin: 0;
+  color: #a3a3a3;
+  font-size: var(--type-lg);
+}
+
+.live-radio__on-air {
+  margin-top: var(--space-2);
+}
+
+.live-radio__controls {
+  display: grid;
+  gap: var(--space-4);
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  padding-top: var(--space-4);
+}
+
+.live-radio__play {
+  display: inline-flex;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  border: 0;
+  background: #c8102e;
+  color: #ffffff;
+  font-size: var(--type-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.live-radio__play:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #e01638;
+}
+
+.live-radio__play:disabled {
+  background: #383838;
+  color: #a3a3a3;
+  cursor: not-allowed;
+}
+
+.live-radio__play > span:first-child {
+  font-size: 1.1rem;
+}
+
+.live-radio__volume {
+  display: grid;
+  gap: var(--space-2);
+  color: #a3a3a3;
+  font-size: var(--type-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.live-radio__volume input {
+  width: 100%;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: #c8102e;
+}
+
+.live-radio__volume input:disabled {
+  cursor: not-allowed;
+}
+
+.live-radio__more {
+  padding-block: var(--space-7);
+}
+
+.live-radio__more-inner {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.live-radio__about {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.live-radio__about .live-radio__eyebrow {
+  color: #c8102e;
+}
+
+.live-radio__about h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 9vw, 4rem);
+  font-weight: 400;
+  line-height: 0.95;
+}
+
+.live-radio__about p {
+  max-width: 35rem;
+  margin: 0;
+  color: #a3a3a3;
+}
+
+.live-radio__links {
+  display: grid;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+}
+
+.live-radio__link {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    padding var(--duration-fast) var(--ease-out);
+}
+
+.live-radio__link > span:first-child {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.live-radio__link strong {
+  font-family: var(--font-display);
+  font-size: var(--type-xl);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.live-radio__link small {
+  color: #a3a3a3;
+  font-size: var(--type-xs);
+}
+
+.live-radio__link > span:last-child {
+  color: #c8102e;
+}
+
+.live-radio__link:hover {
+  padding-inline: var(--space-2);
+  color: #e01638;
+}
+
+@media (min-width: 48rem) {
+  .live-radio__console {
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+
+  .live-radio__now-playing {
+    grid-template-columns: minmax(12rem, 0.8fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .live-radio__controls {
+    grid-template-columns: minmax(12rem, auto) minmax(12rem, 1fr);
+    align-items: center;
+  }
+
+  .live-radio__more-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.8fr);
+    align-items: center;
+    gap: var(--space-8);
+  }
+}
+
+@media (min-width: 62.01rem) {
+  .live-radio__inner {
+    gap: var(--space-8);
+  }
+
+  .live-radio__title {
+    font-size: clamp(7rem, 10vw, 10rem);
+  }
+
+  .live-radio__console {
+    padding: var(--space-7);
+  }
+
+  .live-radio__more {
+    padding-block: var(--space-8);
+  }
+}
+
+@media (max-width: 40rem) {
+  .live-radio__title {
+    font-size: clamp(3.5rem, 16vw, 5rem);
+  }
+
+  .live-radio__console-heading .status-badge {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-radio__play,
+  .live-radio__link {
+    transition: none;
+  }
+}

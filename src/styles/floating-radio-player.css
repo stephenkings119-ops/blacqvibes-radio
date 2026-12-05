@@ -1,0 +1,249 @@
+.radio-player {
+  position: fixed;
+  z-index: 60;
+  right: max(var(--page-gutter), calc((100vw - 94rem) / 2));
+  bottom: var(--space-4);
+  left: max(var(--page-gutter), calc((100vw - 94rem) / 2));
+  display: grid;
+  min-height: 5.5rem;
+  grid-template-columns: 3.25rem minmax(12rem, 1fr) auto minmax(8rem, 10rem) 2.75rem auto;
+  align-items: center;
+  gap: var(--space-5);
+  border: 1px solid var(--color-border-strong);
+  background:
+    linear-gradient(110deg, rgb(200 16 46 / 7%), transparent 36%),
+    rgb(23 23 23 / 96%);
+  box-shadow: var(--shadow-player);
+  padding: var(--space-3) var(--space-5);
+  backdrop-filter: blur(18px);
+}
+
+.radio-player__artwork {
+  display: flex;
+  height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  border: 1px solid var(--color-border);
+  background: linear-gradient(145deg, #252525, #101010);
+}
+
+.radio-player__artwork span {
+  width: 2px;
+  height: 0.65rem;
+  background: var(--color-silver);
+  opacity: 0.7;
+}
+
+.radio-player__artwork span:nth-child(2) {
+  height: 1.15rem;
+}
+
+.radio-player__artwork span:nth-child(3) {
+  height: 1.5rem;
+  background: var(--color-crimson);
+}
+
+.radio-player__artwork span:nth-child(4) {
+  height: 0.9rem;
+}
+
+.radio-player__track {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+  line-height: 1.25;
+}
+
+.radio-player__station {
+  color: var(--color-silver);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.radio-player__title {
+  overflow: hidden;
+  font-size: var(--type-sm);
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radio-player__artist {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: var(--type-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radio-player__status {
+  justify-self: start;
+}
+
+.radio-player__play {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-crimson);
+  color: var(--color-white);
+  font-size: 0.95rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.radio-player__play:hover:not(:disabled) {
+  transform: scale(1.04);
+  background: #e01436;
+}
+
+.radio-player__play:disabled {
+  background: #383838;
+  color: var(--color-muted);
+}
+
+.radio-player__volume {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-silver);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.radio-player__volume input {
+  width: 100%;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--color-crimson);
+}
+
+.radio-player__volume--mobile {
+  display: none;
+}
+
+.radio-player__live-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-silver);
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.radio-player__live-link:hover {
+  color: var(--color-white);
+}
+
+.radio-player__live-link span {
+  color: var(--color-crimson);
+}
+
+.radio-player__expand,
+.radio-player__secondary {
+  display: none;
+}
+
+.radio-player__live-link--desktop {
+  display: inline-flex;
+}
+
+.radio-player__expand {
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-white);
+  font-size: 1.1rem;
+}
+
+@media (max-width: 62rem) {
+  .radio-player {
+    right: var(--page-gutter);
+    left: var(--page-gutter);
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto 2rem;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .radio-player__artwork {
+    height: 2.75rem;
+  }
+
+  .radio-player__status,
+  .radio-player__volume,
+  .radio-player__live-link--desktop {
+    display: none;
+  }
+
+  .radio-player__play {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .radio-player__expand {
+    display: grid;
+  }
+
+  .radio-player__secondary {
+    display: none;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-3);
+  }
+
+  .radio-player.is-expanded .radio-player__secondary {
+    display: flex;
+  }
+
+  .radio-player__volume--mobile {
+    display: grid;
+    width: min(55%, 15rem);
+  }
+
+  .radio-player__secondary .radio-player__live-link {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 40rem) {
+  .site-main {
+    padding-bottom: 9rem;
+  }
+
+  .radio-player {
+    right: var(--space-2);
+    bottom: var(--space-2);
+    left: var(--space-2);
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .radio-player__station {
+    font-size: 0.55rem;
+  }
+
+  .radio-player__title {
+    font-size: var(--type-xs);
+  }
+
+  .radio-player__artist {
+    font-size: 0.625rem;
+  }
+
+  .radio-player__status {
+    display: none;
+  }
+}

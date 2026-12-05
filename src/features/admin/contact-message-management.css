@@ -1,0 +1,10 @@
+.contact-message-card { grid-template-columns: minmax(0, 1fr); }
+.contact-message-card .content-card__top time { color: #888; font-size: 0.62rem; }
+.content-status--new { border-color: rgb(240 68 93 / 38%); color: #ff8797; }
+.content-status--read { color: #ddd; }
+.content-status--replied { border-color: rgb(103 196 136 / 45%); color: #93d9aa; }
+.contact-message-card .content-muted a { color: #ddd; overflow-wrap: anywhere; }
+.contact-message-details { border-block: 1px solid rgb(255 255 255 / 9%); padding: 0.6rem 0; }
+.contact-message-details summary { color: #eee; cursor: pointer; font-size: 0.68rem; font-weight: 750; }
+.contact-message-details p { margin: 0.65rem 0; color: #c4c4c4; font-size: 0.72rem; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+.contact-message-details small { color: #777; font-size: 0.59rem; }

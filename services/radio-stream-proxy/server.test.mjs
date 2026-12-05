@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createStreamProxyServer, PROXY_PORT, STREAM_PATH } from "./server.mjs";
+
+async function withServer(fetchImpl, run) {
+  const server = createStreamProxyServer({ fetchImpl });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  try { await run(`http://127.0.0.1:${port}`); }
+  finally { await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve())); }
+}
+
+test("only the exact stream path proxies audio and preserves byte ranges", async () => {
+  let observedUrl;
+  let observedRange;
+  await withServer(async (url, options) => {
+    observedUrl = url;
+    observedRange = options.headers.Range;
+    return new Response(Buffer.from([0x49, 0x44, 0x33]), {
+      status: 206,
+      headers: { "content-type": "audio/mpeg", "content-range": "bytes 0-2/3", "accept-ranges": "bytes" },
+    });
+  }, async (base) => {
+    const response = await fetch(`${base}${STREAM_PATH}`, { headers: { Range: "bytes=0-2" } });
+    assert.equal(response.status, 206);
+    assert.equal(response.headers.get("content-type"), "audio/mpeg");
+    assert.equal(response.headers.get("content-range"), "bytes 0-2/3");
+    assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [0x49, 0x44, 0x33]);
+    assert.equal(observedUrl, `http://127.0.0.1${STREAM_PATH}`);
+    assert.equal(observedRange, "bytes=0-2");
+    assert.equal(PROXY_PORT, 4179);
+  });
+});
+
+test("all other paths, query variants, and methods are denied before upstream access", async () => {
+  let upstreamCalls = 0;
+  await withServer(async () => { upstreamCalls += 1; return new Response("audio", { headers: { "content-type": "audio/mpeg" } }); }, async (base) => {
+    for (const path of ["/", "/admin", "/api/nowplaying/1", "/listen/blacqvibes-radio/other.mp3", `${STREAM_PATH}?download=1`]) {
+      assert.equal((await fetch(`${base}${path}`)).status, 404);
+    }
+    assert.equal((await fetch(`${base}${STREAM_PATH}`, { method: "POST" })).status, 405);
+    assert.equal((await fetch(`${base}${STREAM_PATH}`, { headers: { Range: "bytes=0-1,3-4" } })).status, 400);
+    assert.equal(upstreamCalls, 0);
+  });
+});
+
+test("redirects, non-audio upstreams, and connection failures fail closed", async () => {
+  for (const [fetchImpl, expectedStatus] of [
+    [async () => new Response(null, { status: 302, headers: { location: "http://127.0.0.1/admin" } }), 502],
+    [async () => new Response("dashboard", { status: 200, headers: { "content-type": "text/html" } }), 502],
+    [async () => { throw new Error("upstream down"); }, 503],
+  ]) {
+    await withServer(fetchImpl, async (base) => {
+      const response = await fetch(`${base}${STREAM_PATH}`);
+      assert.equal(response.status, expectedStatus);
+      assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+    });
+  }
+});

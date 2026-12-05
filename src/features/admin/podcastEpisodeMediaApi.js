@@ -1,0 +1,126 @@
+import { getSupabaseClient } from "../../lib/supabaseClient";
+
+const audioMaxBytes = 200 * 1024 * 1024;
+const allowedAudioTypes = new Set([
+  "audio/mpeg",
+  "audio/mp4",
+  "audio/aac",
+  "audio/ogg",
+  "audio/wav",
+]);
+
+export function validateEpisodeAudio(file) {
+  if (!file) return "Choose an audio file to upload.";
+  if (!allowedAudioTypes.has(file.type)) {
+    return "Choose an MP3, MP4/M4A, AAC, OGG or WAV audio file.";
+  }
+  if (file.size < 1 || file.size > audioMaxBytes) {
+    return "Audio must be larger than 0 bytes and no more than 200 MiB.";
+  }
+  return "";
+}
+
+export async function uploadEpisodeAudio(file, idempotencyKey) {
+  const session = await getCurrentSession();
+  const response = await fetch(mediaApiUrl("/v1/media/uploads"), {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/octet-stream",
+      "Idempotency-Key": idempotencyKey,
+      "X-Media-Kind": "audio",
+    },
+    body: file,
+  });
+  const asset = await parseMediaResponse(response);
+  if (
+    asset.kind !== "audio" ||
+    !["draft-audio", "published-audio"].includes(asset.bucket) ||
+    asset.sizeBytes > audioMaxBytes ||
+    !allowedAudioTypes.has(asset.mimeType)
+  ) {
+    throw new Error("The media service returned an invalid audio asset.");
+  }
+  return asset;
+}
+
+export async function publishEpisodeAudio(assetId) {
+  const session = await getCurrentSession();
+  const response = await fetch(
+    mediaApiUrl(`/v1/media/${encodeURIComponent(assetId)}/publish`),
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    },
+  );
+  const asset = await parseMediaResponse(response);
+  if (
+    asset.kind !== "audio" ||
+    asset.status !== "published" ||
+    asset.bucket !== "published-audio" ||
+    !allowedAudioTypes.has(asset.mimeType)
+  ) {
+    throw new Error("The media service did not publish the audio file.");
+  }
+  return asset;
+}
+
+async function getCurrentSession() {
+  const { data, error } = await getSupabaseClient().auth.getSession();
+  if (error) throw error;
+  if (!data.session?.access_token) {
+    throw new Error("Your administrator session has expired. Sign in again.");
+  }
+  return data.session;
+}
+
+function mediaApiUrl(path) {
+  const configuredUrl = import.meta.env.VITE_MEDIA_API_URL?.trim();
+  const baseUrl =
+    configuredUrl || (import.meta.env.DEV ? "http://127.0.0.1:4010" : "");
+
+  if (!baseUrl) {
+    throw new Error(
+      "Media uploads are not configured. Set VITE_MEDIA_API_URL for this deployment.",
+    );
+  }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(baseUrl);
+  } catch {
+    throw new Error("The configured media service URL is invalid.");
+  }
+  if (parsedUrl.username || parsedUrl.password) {
+    throw new Error("The configured media service URL must not contain credentials.");
+  }
+  if (import.meta.env.PROD && parsedUrl.protocol !== "https:") {
+    throw new Error("The media service must use HTTPS in production.");
+  }
+
+  return `${baseUrl.replace(/\/+$/, "")}${path}`;
+}
+
+async function parseMediaResponse(response) {
+  const body = await response.json();
+  if (!response.ok) {
+    throw new Error(
+      (body && typeof body.error === "string" && body.error) ||
+        "The media service rejected the request.",
+    );
+  }
+  if (
+    !body ||
+    typeof body !== "object" ||
+    typeof body.id !== "string" ||
+    typeof body.status !== "string" ||
+    typeof body.bucket !== "string" ||
+    typeof body.path !== "string" ||
+    typeof body.kind !== "string" ||
+    typeof body.mimeType !== "string" ||
+    !Number.isFinite(body.sizeBytes)
+  ) {
+    throw new Error("The media service returned an invalid asset response.");
+  }
+  return body;
+}
