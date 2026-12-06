@@ -29,7 +29,7 @@ dist-ssr
 *.sw?
 
 # Production environment
-.env.production
+# .env.production (committed - contains only public VITE_* vars)
 
 # Supabase local state
 supabase/.branches/
