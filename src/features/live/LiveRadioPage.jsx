@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Container from "../../components/ui/Container";
 import StatusBadge from "../../components/ui/StatusBadge";
@@ -15,6 +16,11 @@ const relatedPages = [
   { label: "MIXES", description: "Explore DJ mixes.", to: "/mixes" },
 ];
 
+function formatPlayedAt(playedAt) {
+  if (!playedAt) return null;
+  return new Date(playedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
 function LiveRadioPage() {
   const { brand, station } = useSiteSettings();
   const {
@@ -23,11 +29,21 @@ function LiveRadioPage() {
     isConnecting,
     isPlaying,
     nowPlaying,
+    radioMetadata,
     setVolume,
     status,
     togglePlayback,
     volume,
   } = useRadioPlayer();
+  const [failedArtworkUrl, setFailedArtworkUrl] = useState(null);
+  const showArtwork = Boolean(nowPlaying?.artworkUrl) && failedArtworkUrl !== nowPlaying?.artworkUrl;
+
+  const trackMeta = [
+    radioMetadata?.presenter ? `Presented by ${radioMetadata.presenter}` : null,
+    radioMetadata?.listeners !== null && radioMetadata?.listeners !== undefined
+      ? `${radioMetadata.listeners} listening now`
+      : null,
+  ].filter(Boolean);
 
   return (
     <div className="live-radio-page">
@@ -60,9 +76,10 @@ function LiveRadioPage() {
 
             <div className="live-radio__now-playing">
               <div className="live-radio__artwork">
-                {nowPlaying?.artworkUrl ? (
+                {showArtwork ? (
                   <img
                     alt={`${nowPlaying.title || "Track"} artwork`}
+                    onError={() => setFailedArtworkUrl(nowPlaying.artworkUrl)}
                     src={nowPlaying.artworkUrl}
                   />
                 ) : (
@@ -81,6 +98,9 @@ function LiveRadioPage() {
                 <span className="live-radio__track-label">NOW PLAYING</span>
                 <h2>{nowPlaying?.title || "Track information unavailable"}</h2>
                 <p>{nowPlaying?.artist || "Artist information unavailable"}</p>
+                {trackMeta.length > 0 && (
+                  <p className="live-radio__track-meta">{trackMeta.join(" · ")}</p>
+                )}
                 {isPlaying && (
                   <StatusBadge className="live-radio__on-air" status="live">
                     LIVE NOW
@@ -88,6 +108,27 @@ function LiveRadioPage() {
                 )}
               </div>
             </div>
+
+            {radioMetadata?.history?.length > 0 && (
+              <section aria-label="Recently played" className="live-radio__history">
+                <span className="live-radio__track-label">RECENTLY PLAYED</span>
+                <ol>
+                  {radioMetadata.history.map((item, index) => {
+                    const label = [item.artist, item.title].filter(Boolean).join(" — ") || "Unknown track";
+                    return (
+                      <li key={`${item.playedAt || index}-${item.title || item.artist || index}`}>
+                        <span>{label}</span>
+                        {item.playedAt && (
+                          <time dateTime={new Date(item.playedAt).toISOString()}>
+                            {formatPlayedAt(item.playedAt)}
+                          </time>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            )}
 
             <div className="live-radio__controls">
               <button

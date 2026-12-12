@@ -7,6 +7,13 @@ rejects request bodies, passes a single byte range through, rejects redirects,
 and returns an error instead of any non-audio response. It does not proxy or
 serve the AzuraCast dashboard, API, or other ports.
 
+It also serves the station's public Now Playing metadata used by the website
+player: `GET /api/nowplaying/blacqvibes-radio` (exact path, JSON only,
+256 KiB cap, `Access-Control-Allow-Origin: *`) and station artwork images
+under `/api/station/blacqvibes-radio/art/<file>.(jpg|jpeg|png|webp)`. Every
+other path — including the AzuraCast dashboard and all other API endpoints —
+still returns 404.
+
 Start it from the project directory in an ordinary PowerShell window:
 
 ```powershell

@@ -161,6 +161,54 @@
   font-size: var(--type-lg);
 }
 
+.live-radio__track-meta {
+  color: #a3a3a3;
+  font-size: var(--type-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.live-radio__history {
+  display: grid;
+  gap: var(--space-3);
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  padding-top: var(--space-4);
+}
+
+.live-radio__history ol {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.live-radio__history li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  padding-block: var(--space-2);
+  color: #d4d4d4;
+  font-size: var(--type-sm);
+  min-width: 0;
+}
+
+.live-radio__history li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-radio__history time {
+  flex: 0 0 auto;
+  color: #737373;
+  font-size: var(--type-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
 .live-radio__on-air {
   margin-top: var(--space-2);
 }
