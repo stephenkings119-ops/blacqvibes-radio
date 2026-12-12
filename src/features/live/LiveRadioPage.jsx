@@ -40,9 +40,6 @@ function LiveRadioPage() {
 
   const trackMeta = [
     radioMetadata?.presenter ? `Presented by ${radioMetadata.presenter}` : null,
-    radioMetadata?.listeners !== null && radioMetadata?.listeners !== undefined
-      ? `${radioMetadata.listeners} listening now`
-      : null,
   ].filter(Boolean);
 
   return (
