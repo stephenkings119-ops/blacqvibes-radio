@@ -13,8 +13,20 @@ function SiteFooter() {
       <Container className="site-footer__inner">
         <div className="site-footer__brand">
           <Link className="brand-lockup" to="/">
-            <span className="brand-lockup__name">{brand.name}</span>
-            <span className="brand-lockup__detail">{brand.descriptor}</span>
+            <img
+              alt=""
+              className="brand-lockup__logo"
+              decoding="async"
+              height="841"
+              sizes="(max-width: 40rem) 48px, 64px"
+              src="/logo-320.png"
+              srcSet="/logo-320.png 320w, /logo.png 900w"
+              width="900"
+            />
+            <span className="brand-lockup__text">
+              <span className="brand-lockup__name">{brand.name}</span>
+              <span className="brand-lockup__detail">{brand.descriptor}</span>
+            </span>
           </Link>
           <p>{station.footerTagline}</p>
 

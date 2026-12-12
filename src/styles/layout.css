@@ -35,8 +35,23 @@
 }
 
 .brand-lockup {
-  display: inline-grid;
+  display: inline-flex;
   flex: 0 0 auto;
+  align-items: center;
+  gap: 0.75rem;
+  line-height: 1;
+}
+
+.brand-lockup__logo {
+  flex: 0 0 auto;
+  width: auto;
+  height: 3.25rem;
+  max-width: 4rem;
+  object-fit: contain;
+}
+
+.brand-lockup__text {
+  display: grid;
   justify-items: start;
   gap: 0.12rem;
   line-height: 1;
@@ -401,6 +416,11 @@
 
   .site-main {
     min-height: calc(100svh - 4.5rem);
+  }
+
+  .brand-lockup__logo {
+    height: 2.4rem;
+    max-width: 3rem;
   }
 
   .brand-lockup__name {

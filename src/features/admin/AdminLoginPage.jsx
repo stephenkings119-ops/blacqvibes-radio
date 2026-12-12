@@ -56,7 +56,16 @@ export default function AdminLoginPage() {
   return (
     <main className="admin-login">
       <div className="admin-login__brand">
-        <span className="admin-brand__mark" aria-hidden="true">B</span>
+        <img
+          alt="BlacqVibes Radio"
+          className="admin-login__logo"
+          decoding="async"
+          height="841"
+          sizes="80px"
+          src="/logo-320.png"
+          srcSet="/logo-320.png 320w, /logo.png 900w"
+          width="900"
+        />
         <span>
           <strong>BLACQVIBES</strong>
           <small>RADIO ADMIN</small>

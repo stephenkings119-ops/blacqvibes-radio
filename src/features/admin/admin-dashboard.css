@@ -579,6 +579,14 @@
   margin: auto 0 0.3rem;
 }
 
+.admin-login__logo {
+  flex: 0 0 auto;
+  width: auto;
+  height: 3.5rem;
+  max-width: 5rem;
+  object-fit: contain;
+}
+
 .admin-login__brand > span:last-child {
   display: grid;
   gap: 0.12rem;
