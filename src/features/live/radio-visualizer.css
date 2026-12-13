@@ -1,0 +1,160 @@
+.radio-visualizer {
+  display: grid;
+  gap: var(--space-4);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-top: 2px solid #c8102e;
+  background:
+    radial-gradient(ellipse at 50% 110%, rgb(200 16 46 / 20%), transparent 62%),
+    radial-gradient(ellipse at 88% 0%, rgb(200 16 46 / 10%), transparent 40%),
+    #0b0b0d;
+  box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 36%);
+  padding: var(--space-4);
+}
+
+.radio-visualizer__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.radio-visualizer__identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+.radio-visualizer__artwork {
+  display: grid;
+  flex: 0 0 auto;
+  overflow: hidden;
+  width: 5.5rem;
+  height: 5.5rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: #050505;
+  box-shadow: 0 0 2rem rgb(200 16 46 / 22%);
+}
+
+.radio-visualizer__artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.radio-visualizer__artwork .radio-visualizer__logo-fallback {
+  width: auto;
+  max-width: 82%;
+  height: auto;
+  max-height: 82%;
+  object-fit: contain;
+}
+
+.radio-visualizer__meta {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+}
+
+.radio-visualizer__eyebrow {
+  color: #c8102e;
+  font-size: var(--type-xs);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.radio-visualizer__title {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 4.5vw, 2.1rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.radio-visualizer__subtitle {
+  margin: 0;
+  overflow: hidden;
+  color: #a3a3a3;
+  font-size: var(--type-base);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radio-visualizer__brand {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  gap: var(--space-2);
+}
+
+.radio-visualizer__logo {
+  width: auto;
+  height: 2.5rem;
+  max-width: 6rem;
+  object-fit: contain;
+}
+
+.radio-visualizer__stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 8%);
+  background:
+    radial-gradient(ellipse at 50% 100%, rgb(200 16 46 / 16%), transparent 65%),
+    #050505;
+}
+
+.radio-visualizer__canvas {
+  display: block;
+  width: 100%;
+  height: clamp(150px, 26vw, 250px);
+}
+
+.radio-visualizer__hint {
+  position: absolute;
+  bottom: var(--space-2);
+  left: var(--space-3);
+  margin: 0;
+  color: #737373;
+  font-size: var(--type-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+@media (max-width: 40rem) {
+  .radio-visualizer {
+    padding: var(--space-3);
+  }
+
+  .radio-visualizer__artwork {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .radio-visualizer__brand {
+    justify-items: start;
+  }
+
+  .radio-visualizer__logo {
+    height: 1.9rem;
+  }
+
+  .radio-visualizer__canvas {
+    height: 150px;
+  }
+}
+
+@media (min-width: 48rem) {
+  .radio-visualizer {
+    padding: var(--space-6);
+  }
+}

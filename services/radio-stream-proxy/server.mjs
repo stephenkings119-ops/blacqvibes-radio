@@ -21,11 +21,11 @@ function sendText(response, statusCode, message) {
   response.end(message);
 }
 
-function sendCorsPreflight(response, allowedMethods) {
+function sendCorsPreflight(response, allowedMethods, allowHeaders = "Content-Type") {
   response.writeHead(204, {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": allowedMethods.join(", "),
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": allowHeaders,
     "Access-Control-Max-Age": "86400",
     "Cache-Control": "no-store",
     "Content-Length": "0",
@@ -76,8 +76,8 @@ export function createStreamProxyServer({ fetchImpl = fetch } = {}) {
     }
 
     const allowedMethods = isNowPlaying ? ["GET", "OPTIONS"] : ["GET", "HEAD", "OPTIONS"];
-    if (request.method === "OPTIONS" && !isStream) {
-      sendCorsPreflight(response, allowedMethods);
+    if (request.method === "OPTIONS") {
+      sendCorsPreflight(response, allowedMethods, isStream ? "Range, If-Range, Content-Type" : "Content-Type");
       return;
     }
     if (!allowedMethods.includes(request.method)) {
@@ -199,7 +199,7 @@ export function createStreamProxyServer({ fetchImpl = fetch } = {}) {
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",
       };
-      if (isArtwork) {
+      if (isArtwork || isStream) {
         responseHeaders["Access-Control-Allow-Origin"] = "*";
       }
       for (const name of isStream ? ["accept-ranges", "content-length", "content-range"] : ["content-length"]) {

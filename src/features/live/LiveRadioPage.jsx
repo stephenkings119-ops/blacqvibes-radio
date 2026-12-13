@@ -4,6 +4,7 @@ import Container from "../../components/ui/Container";
 import StatusBadge from "../../components/ui/StatusBadge";
 import { useSiteSettings } from "../../data/siteSettingsContext.js";
 import { useRadioPlayer } from "./useRadioPlayer";
+import RadioVisualizer from "./RadioVisualizer";
 import "./live-radio-page.css";
 
 const relatedPages = [
@@ -76,6 +77,22 @@ function LiveRadioPage() {
               {station.streamAvailability}
             </p>
           </div>
+
+          <RadioVisualizer
+            artworkUrl={nowPlaying?.artworkUrl || null}
+            badgeLabel={
+              broadcastMode === "live"
+                ? "LIVE ON AIR"
+                : broadcastMode === "recorded"
+                  ? "PRE-RECORDED"
+                  : isPlaying
+                    ? "LIVE NOW"
+                    : null
+            }
+            badgeStatus={broadcastMode === "recorded" ? "ready" : "live"}
+            subtitle={presenterLine || nowPlaying?.artist || null}
+            title={heading}
+          />
 
           <section
             aria-label="Live radio player"

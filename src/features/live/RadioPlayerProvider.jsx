@@ -175,6 +175,12 @@ export function RadioPlayerProvider({ children }) {
       });
     }
     setPlaybackState("connecting");
+    // Required before media loads so the Listen Live visualizer can analyse
+    // the signal through Web Audio. Both the restricted stream proxy and
+    // Supabase public storage serve Access-Control-Allow-Origin: *, and the
+    // mode must stay consistent once the element is captured by Web Audio,
+    // so it applies to radio and on-demand media alike.
+    audio.crossOrigin = "anonymous";
     if (audio.getAttribute("src") !== url) {
       audio.setAttribute("src", url);
       audio.load();
@@ -223,6 +229,7 @@ export function RadioPlayerProvider({ children }) {
     <RadioPlayerContext.Provider
       value={{
         activeMedia,
+        audioRef,
         hasPlayableMedia: Boolean(activeMedia?.url),
         hasStream: Boolean(radioStreamUrl),
         isConnecting,

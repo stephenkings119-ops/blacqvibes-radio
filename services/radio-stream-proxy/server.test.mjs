@@ -24,6 +24,7 @@ test("only the exact stream path proxies audio and preserves byte ranges", async
     const response = await fetch(`${base}${STREAM_PATH}`, { headers: { Range: "bytes=0-2" } });
     assert.equal(response.status, 206);
     assert.equal(response.headers.get("content-type"), "audio/mpeg");
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
     assert.equal(response.headers.get("content-range"), "bytes 0-2/3");
     assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [0x49, 0x44, 0x33]);
     assert.equal(observedUrl, `http://127.0.0.1${STREAM_PATH}`);
@@ -40,6 +41,18 @@ test("all other paths, query variants, and methods are denied before upstream ac
     }
     assert.equal((await fetch(`${base}${STREAM_PATH}`, { method: "POST" })).status, 405);
     assert.equal((await fetch(`${base}${STREAM_PATH}`, { headers: { Range: "bytes=0-1,3-4" } })).status, 400);
+    assert.equal(upstreamCalls, 0);
+  });
+});
+
+test("stream answers CORS preflight without touching the upstream", async () => {
+  let upstreamCalls = 0;
+  await withServer(async () => { upstreamCalls += 1; return new Response("audio", { headers: { "content-type": "audio/mpeg" } }); }, async (base) => {
+    const preflight = await fetch(`${base}${STREAM_PATH}`, { method: "OPTIONS" });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+    assert.match(preflight.headers.get("access-control-allow-methods"), /GET/);
+    assert.match(preflight.headers.get("access-control-allow-headers"), /Range/);
     assert.equal(upstreamCalls, 0);
   });
 });
