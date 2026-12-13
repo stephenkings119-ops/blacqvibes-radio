@@ -1,6 +1,6 @@
 export const showContent = {
   hero: {
-    eyebrowEnd: "ELDORET, KENYA",
+    eyebrowEnd: "KENYA",
     title: "THE SHOWS",
     accent: "OF BLACQVIBES.",
     description:

@@ -21,6 +21,10 @@ const SHOW_COLUMNS = `
     days,start_time,end_time,timezone,slot_order,is_active
   )
 `;
+const SHOW_BROADCAST_COLUMNS = SHOW_COLUMNS.replace(
+  "description,featured_rank",
+  "description,broadcast_type,azuracast_playlist,featured_rank",
+);
 const PODCAST_EPISODE_COLUMNS = `
   id,title,slug,description,category,published_at,duration_seconds,
   featured_rank,status,archived_at,
@@ -102,6 +106,25 @@ export async function getShowDirectory() {
     featuredSlug: getFeaturedSlug(rows),
     items,
   };
+}
+
+export async function getBroadcastShowDirectory() {
+  const client = getPublicSupabaseClient();
+  const now = new Date().toISOString();
+  const loadRows = async (columns) => {
+    let query = client.from("shows").select(columns);
+    query = addPublishedFilters(query, now);
+    return executeRows(query.order("title", { ascending: true }));
+  };
+
+  let rows;
+  try {
+    rows = await loadRows(SHOW_BROADCAST_COLUMNS);
+  } catch {
+    // Pre-migration databases do not have the broadcast columns yet.
+    rows = await loadRows(SHOW_COLUMNS);
+  }
+  return rows.map(mapShow);
 }
 
 export async function getShowBySlug(slug) {
@@ -334,6 +357,8 @@ function mapShow(row) {
     title: row.title,
     slug: row.slug,
     description: row.description,
+    broadcastType: row.broadcast_type ?? null,
+    azuracastPlaylist: row.azuracast_playlist ?? null,
     presenterName,
     presenterBio: isEligiblePublished(row.presenter) ? row.presenter.bio : null,
     presenterArtworkUrl,

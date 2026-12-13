@@ -26,6 +26,15 @@ function FloatingRadioPlayer() {
         ? "DJ MIX"
         : siteConfig.brand.stationName;
 
+  const displayTitle = nowPlaying?.title
+    || (nowPlaying?.mode === "live" ? "Live broadcast" : null)
+    || "Track title unavailable";
+  const displayArtist = nowPlaying?.mode === "recorded"
+    ? (nowPlaying.presenter ? `Recorded show · ${nowPlaying.presenter}` : "Recorded show")
+    : nowPlaying?.mode === "live"
+      ? (nowPlaying.artist || "Live show")
+      : nowPlaying?.artist || "Artist metadata unavailable";
+
   function handleVolumeChange(event) {
     setVolume(Number(event.currentTarget.value));
   }
@@ -47,10 +56,10 @@ function FloatingRadioPlayer() {
           {stationLabel}
         </span>
         <span className="radio-player__title">
-          {nowPlaying?.title || "Track title unavailable"}
+          {displayTitle}
         </span>
         <span className="radio-player__artist">
-          {nowPlaying?.artist || "Artist metadata unavailable"}
+          {displayArtist}
         </span>
       </div>
 

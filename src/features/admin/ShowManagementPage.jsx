@@ -518,6 +518,8 @@ function ShowEditor({
     title: show?.title ?? "",
     slug: show?.slug ?? "",
     description: show?.description ?? "",
+    broadcastType: show?.broadcastType ?? "",
+    azuracastPlaylist: show?.azuracastPlaylist ?? "",
     presenterId: show?.presenterId ?? "",
     artworkAssetId: show?.artworkAssetId ?? "",
     artworkAlt: show?.artworkAlt ?? "",
@@ -700,6 +702,8 @@ function ShowEditor({
         title: values.title.trim(),
         slug,
         description: values.description.trim() || null,
+        broadcast_type: values.broadcastType || null,
+        azuracast_playlist: values.azuracastPlaylist.trim() || null,
         presenter_id: values.presenterId || null,
         artwork_asset_id: values.artworkAssetId || null,
       };
@@ -850,6 +854,37 @@ function ShowEditor({
               <small role="alert">{presenterError}</small>
             )}
             {presentersLoading && <small>Loading presenters…</small>}
+          </label>
+
+          <label className="admin-field" htmlFor="show-broadcast-type">
+            <span>Programme type</span>
+            <select
+              id="show-broadcast-type"
+              onChange={(event) =>
+                changeValue("broadcastType", event.target.value)
+              }
+              value={values.broadcastType}
+            >
+              <option value="">Not specified</option>
+              <option value="live">Live presenter show</option>
+              <option value="pre-recorded">Pre-recorded programme</option>
+            </select>
+            <small>Live shows are only marked LIVE when AzuraCast verifies a presenter is broadcasting.</small>
+          </label>
+
+          <label className="admin-field" htmlFor="show-azuracast-playlist">
+            <span>AzuraCast playlist name</span>
+            <input
+              id="show-azuracast-playlist"
+              maxLength={200}
+              onChange={(event) =>
+                changeValue("azuracastPlaylist", event.target.value)
+              }
+              placeholder="Exact AzuraCast playlist name"
+              type="text"
+              value={values.azuracastPlaylist}
+            />
+            <small>For pre-recorded programmes: the exact AzuraCast playlist playing the recording, such as a scheduled playlist name. Leave blank for live or AutoDJ-only shows.</small>
           </label>
 
           {!isEditing && (

@@ -38,8 +38,25 @@ function LiveRadioPage() {
   const [failedArtworkUrl, setFailedArtworkUrl] = useState(null);
   const showArtwork = Boolean(nowPlaying?.artworkUrl) && failedArtworkUrl !== nowPlaying?.artworkUrl;
 
+  const broadcastMode = nowPlaying?.mode || "music";
+  const isProgramme = broadcastMode === "live" || broadcastMode === "recorded";
+  const trackLabel = broadcastMode === "live"
+    ? "LIVE SHOW"
+    : broadcastMode === "recorded"
+      ? "RECORDED SHOW"
+      : "NOW PLAYING";
+  const heading = nowPlaying?.title
+    || (broadcastMode === "live" ? (nowPlaying?.presenter || "Live broadcast") : null)
+    || "Track information unavailable";
+  const presenterLine = isProgramme && nowPlaying?.presenter
+    ? `with ${nowPlaying.presenter}`
+    : null;
+  const songLine = isProgramme && nowPlaying?.songTitle
+    ? [nowPlaying.songArtist, nowPlaying.songTitle].filter(Boolean).join(" — ")
+    : null;
+
   const trackMeta = [
-    radioMetadata?.presenter ? `Presented by ${radioMetadata.presenter}` : null,
+    !isProgramme && radioMetadata?.presenter ? `Presented by ${radioMetadata.presenter}` : null,
   ].filter(Boolean);
 
   return (
@@ -92,13 +109,35 @@ function LiveRadioPage() {
               </div>
 
               <div className="live-radio__track">
-                <span className="live-radio__track-label">NOW PLAYING</span>
-                <h2>{nowPlaying?.title || "Track information unavailable"}</h2>
-                <p>{nowPlaying?.artist || "Artist information unavailable"}</p>
+                <span className="live-radio__track-label">{trackLabel}</span>
+                <h2>{heading}</h2>
+                {isProgramme ? (
+                  presenterLine && <p>{presenterLine}</p>
+                ) : (
+                  <p>{nowPlaying?.artist || "Artist information unavailable"}</p>
+                )}
+                {isProgramme && nowPlaying?.programmeDescription && (
+                  <p className="live-radio__programme-description">
+                    {nowPlaying.programmeDescription}
+                  </p>
+                )}
+                {songLine && (
+                  <p className="live-radio__song-line">
+                    {broadcastMode === "live" ? "Live track" : "Recorded track"}: {songLine}
+                  </p>
+                )}
                 {trackMeta.length > 0 && (
                   <p className="live-radio__track-meta">{trackMeta.join(" · ")}</p>
                 )}
-                {isPlaying && (
+                {broadcastMode === "live" ? (
+                  <StatusBadge className="live-radio__on-air" status="live">
+                    LIVE ON AIR
+                  </StatusBadge>
+                ) : broadcastMode === "recorded" ? (
+                  <StatusBadge className="live-radio__on-air" status="ready">
+                    PRE-RECORDED
+                  </StatusBadge>
+                ) : isPlaying && (
                   <StatusBadge className="live-radio__on-air" status="live">
                     LIVE NOW
                   </StatusBadge>

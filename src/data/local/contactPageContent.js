@@ -1,6 +1,6 @@
 export const contactPageContent = {
   hero: {
-    eyebrow: "ELDORET / GLOBAL AIRWAVES",
+    eyebrow: "KENYA / GLOBAL AIRWAVES",
     title: "CONTACT",
     accent: "LET'S CONNECT.",
     description:
@@ -54,7 +54,7 @@ export const contactPageContent = {
     ],
   },
   closing: {
-    eyebrow: "BLACQVIBES RADIO / ELDORET, KENYA",
+    eyebrow: "BLACQVIBES RADIO / KENYA",
     title: "THE CONVERSATION STARTS HERE.",
     description:
       "Reach out directly and tell us what you have in mind. We look forward to hearing from you.",

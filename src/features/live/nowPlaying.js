@@ -65,7 +65,6 @@ export function mapAzuraCastNowPlaying(payload, streamUrl) {
   }
 
   const currentSong = mapSong(payload.now_playing.song);
-  if (!currentSong) return null;
 
   const history = (Array.isArray(payload.song_history) ? payload.song_history : [])
     .slice(0, HISTORY_LIMIT)
@@ -82,16 +81,20 @@ export function mapAzuraCastNowPlaying(payload, streamUrl) {
 
   const listeners = payload.listeners?.total;
   const presenter = cleanText(payload.live?.streamer_name, 160) || cleanText(payload.now_playing.streamer, 160);
+  const broadcastStart = Number(payload.live?.broadcast_start);
 
   return {
-    title: currentSong.title,
-    artist: currentSong.artist,
+    title: currentSong?.title || null,
+    artist: currentSong?.artist || null,
     artworkUrl: resolveArtworkUrl(payload.now_playing.song?.art, streamUrl),
     presenter: presenter || null,
     isLive: payload.live?.is_live === true,
     isOnline: payload.is_online === true,
     listeners: Number.isSafeInteger(listeners) && listeners >= 0 ? listeners : null,
     playlist: cleanText(payload.now_playing.playlist, 120) || null,
+    playlistSource: cleanText(payload.now_playing.playlist_source, 80) || null,
+    broadcastStart: Number.isFinite(broadcastStart) && broadcastStart > 0 ? broadcastStart * 1000 : null,
+    stationTimezone: cleanText(payload.station?.timezone, 80) || null,
     history,
   };
 }

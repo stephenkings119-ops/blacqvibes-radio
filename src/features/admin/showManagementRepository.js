@@ -1,6 +1,18 @@
 import { getSupabaseClient } from "../../lib/supabaseClient";
 
 const SHOW_COLUMNS = `
+  id,title,slug,description,broadcast_type,azuracast_playlist,presenter_id,artwork_asset_id,featured_rank,
+  status,published_at,archived_at,updated_at,
+  presenter:presenters!shows_presenter_id_fkey(name,status,published_at,archived_at),
+  artwork:media_assets!shows_artwork_asset_id_fkey(
+    id,bucket_id,object_path,media_kind,alt_text,status
+  ),
+  schedules:show_schedules!show_schedules_show_id_fkey(
+    id,slot_order,days,start_time,end_time,timezone,is_active
+  )
+`;
+
+const LEGACY_SHOW_COLUMNS = `
   id,title,slug,description,presenter_id,artwork_asset_id,featured_rank,
   status,published_at,archived_at,updated_at,
   presenter:presenters!shows_presenter_id_fkey(name,status,published_at,archived_at),
@@ -12,6 +24,31 @@ const SHOW_COLUMNS = `
   )
 `;
 
+let broadcastColumnsPromise = null;
+
+async function broadcastColumnsAvailable() {
+  broadcastColumnsPromise ??= (async () => {
+    const { error } = await getSupabaseClient()
+      .from("shows")
+      .select("azuracast_playlist")
+      .limit(1);
+    return !error;
+  })();
+  return broadcastColumnsPromise;
+}
+
+function showColumns(hasBroadcastColumns) {
+  return hasBroadcastColumns ? SHOW_COLUMNS : LEGACY_SHOW_COLUMNS;
+}
+
+function showValuesForDatabase(values, hasBroadcastColumns) {
+  if (hasBroadcastColumns) return values;
+  const legacyValues = { ...values };
+  delete legacyValues.broadcast_type;
+  delete legacyValues.azuracast_playlist;
+  return legacyValues;
+}
+
 export async function listShows({
   page = 1,
   pageSize = 15,
@@ -21,7 +58,7 @@ export async function listShows({
   const supabase = getSupabaseClient();
   let query = supabase
     .from("shows")
-    .select(SHOW_COLUMNS, { count: "exact" })
+    .select(showColumns(await broadcastColumnsAvailable()), { count: "exact" })
     .order("updated_at", { ascending: false });
 
   if (status !== "all") query = query.eq("status", status);
@@ -67,10 +104,11 @@ export async function showSlugExists(slug, excludeId = null) {
 }
 
 export async function createShow(values) {
+  const hasBroadcastColumns = await broadcastColumnsAvailable();
   const { data, error } = await getSupabaseClient()
     .from("shows")
-    .insert(values)
-    .select(SHOW_COLUMNS)
+    .insert(showValuesForDatabase(values, hasBroadcastColumns))
+    .select(showColumns(hasBroadcastColumns))
     .single();
 
   if (error) throw error;
@@ -78,11 +116,12 @@ export async function createShow(values) {
 }
 
 export async function updateShow(showId, values) {
+  const hasBroadcastColumns = await broadcastColumnsAvailable();
   const { data, error } = await getSupabaseClient()
     .from("shows")
-    .update(values)
+    .update(showValuesForDatabase(values, hasBroadcastColumns))
     .eq("id", showId)
-    .select(SHOW_COLUMNS)
+    .select(showColumns(hasBroadcastColumns))
     .single();
 
   if (error) throw error;
@@ -256,6 +295,8 @@ function mapShowRecord(row) {
     title: row.title,
     slug: row.slug,
     description: row.description ?? "",
+    broadcastType: row.broadcast_type ?? "",
+    azuracastPlaylist: row.azuracast_playlist ?? "",
     presenterId: row.presenter_id,
     presenterName: row.presenter?.name ?? null,
     artworkAssetId: row.artwork_asset_id,

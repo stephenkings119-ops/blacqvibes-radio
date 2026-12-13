@@ -24,7 +24,7 @@ function mockClient({ records = {}, upsertError = null } = {}) {
 test("missing database settings use reviewed public defaults and deployment stream fallback", () => {
   const defaults = mapPublicSiteSettings(null, null, "https://stream.example/live");
   assert.equal(defaults.station.name, "BlacqVibes Radio");
-  assert.equal(defaults.brand.location, "ELDORET, KENYA");
+  assert.equal(defaults.brand.location, "KENYA");
   assert.equal(defaults.radioStreamUrl, "https://stream.example/live");
 
   const client = mockClient();

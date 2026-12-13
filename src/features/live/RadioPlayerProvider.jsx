@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { RADIO_STREAM_URL } from "../../config/radio";
 import { useSiteSettings } from "../../data/siteSettingsContext.js";
+import { getBroadcastShowDirectory } from "../../data/contentRepository";
 import RadioPlayerContext from "./radioPlayerContext";
 import { getNowPlayingUrl, mapAzuraCastNowPlaying } from "./nowPlaying";
+import { resolveBroadcast } from "./broadcast";
 
 const NOW_PLAYING_POLL_INTERVAL_MS = 15000;
+const SCHEDULE_REFRESH_MS = 5 * 60 * 1000;
 
 const playbackStatus = {
   unavailable: { label: "STREAM UNAVAILABLE", badge: "unavailable" },
@@ -42,6 +45,7 @@ export function RadioPlayerProvider({ children }) {
   const [volume, setVolume] = useState(0.75);
   const [nowPlaying, setNowPlaying] = useState(null);
   const [radioMetadata, setRadioMetadata] = useState(null);
+  const scheduleShowsRef = useRef([]);
 
   const currentPlaybackState = activeMedia
     ? (playbackState === "unavailable" ? "ready" : playbackState)
@@ -58,6 +62,26 @@ export function RadioPlayerProvider({ children }) {
       audioRef.current.volume = volume;
     }
   }, [volume]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadShows() {
+      try {
+        const shows = await getBroadcastShowDirectory();
+        if (!cancelled) scheduleShowsRef.current = shows;
+      } catch {
+        // Keep the last good schedule data; AzuraCast metadata still applies.
+      }
+    }
+
+    loadShows();
+    const intervalId = setInterval(loadShows, SCHEDULE_REFRESH_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+    };
+  }, []);
 
   useEffect(() => {
     const nowPlayingUrl = getNowPlayingUrl(radioStreamUrl);
@@ -78,20 +102,40 @@ export function RadioPlayerProvider({ children }) {
         const payload = await response.json();
         const mapped = mapAzuraCastNowPlaying(payload, radioStreamUrl);
         if (!mapped || cancelled) return;
+        const broadcast = resolveBroadcast(mapped, scheduleShowsRef.current);
         setRadioMetadata({
+          broadcast,
           history: mapped.history,
           isLive: mapped.isLive,
           isOnline: mapped.isOnline,
           listeners: mapped.listeners,
           playlist: mapped.playlist,
           presenter: mapped.presenter,
+          stationTimezone: mapped.stationTimezone,
         });
         if (!activeMediaOverride) {
-          setNowPlaying({
-            title: mapped.title,
-            artist: mapped.artist,
-            artworkUrl: mapped.artworkUrl,
-          });
+          if (broadcast.mode === "music") {
+            setNowPlaying({
+              mode: "music",
+              title: broadcast.song?.title || null,
+              artist: broadcast.song?.artist || null,
+              artworkUrl: broadcast.song?.artworkUrl || null,
+            });
+          } else {
+            setNowPlaying({
+              mode: broadcast.mode,
+              title: broadcast.programme?.title || null,
+              artist: broadcast.presenter,
+              artworkUrl: broadcast.programme?.artworkUrl || broadcast.song?.artworkUrl || null,
+              description: broadcast.programme?.description || null,
+              presenter: broadcast.presenter,
+              programmeArtworkUrl: broadcast.programme?.artworkUrl || null,
+              programmeDescription: broadcast.programme?.description || null,
+              programmeTitle: broadcast.programme?.title || null,
+              songArtist: broadcast.song?.artist || null,
+              songTitle: broadcast.song?.title || null,
+            });
+          }
         }
       } catch {
         // Keep the last good metadata; the next poll retries automatically.

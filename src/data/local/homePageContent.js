@@ -9,7 +9,7 @@ export const homePageContent = {
     title: "FEATURED",
     accent: "RADIO.",
     description:
-      "Online radio from Eldoret, Kenya. Use the persistent player to listen when the public stream is available.",
+      "Online radio streaming live. Use the persistent player to listen when the public stream is available.",
   },
   sections: [
     {

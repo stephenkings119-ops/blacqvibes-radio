@@ -1,21 +1,21 @@
 export const siteConfig = {
   brand: {
     name: "BLACQVIBES",
-    descriptor: "RADIO · ELDORET, KENYA",
+    descriptor: "RADIO · KENYA",
     stationName: "BLACQVIBES RADIO",
-    location: "ELDORET, KENYA",
-    city: "ELDORET",
-    mobileLocation: "ELDORET · KE",
+    location: "KENYA",
+    city: "KENYA",
+    mobileLocation: "KENYA",
   },
   station: {
     name: "BlacqVibes Radio",
     description:
-      "BlacqVibes Radio is an online radio station based in Eldoret, Kenya.",
-    footerTagline: "Independent sound from Eldoret, Kenya.",
+      "BlacqVibes Radio is a Kenyan online radio station.",
+    footerTagline: "THE SOUND OF A NEW GENERATION",
     streamAvailability: "Listen here when the station stream is available.",
-    aboutTitle: "LISTEN FROM ELDORET.",
+    aboutTitle: "LISTEN LIVE.",
     aboutDescription:
-      "Tune in to BlacqVibes Radio for music and entertainment from Eldoret, Kenya.",
+      "Tune in to BlacqVibes Radio for music and entertainment, streaming live online.",
   },
   contact: {
     email: {

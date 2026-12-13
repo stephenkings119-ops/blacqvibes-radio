@@ -169,6 +169,23 @@
   text-transform: uppercase;
 }
 
+.live-radio__programme-description {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #a3a3a3;
+  font-size: var(--type-base);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.live-radio__song-line {
+  color: #e01638;
+  font-size: var(--type-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .live-radio__history {
   display: grid;
   gap: var(--space-3);

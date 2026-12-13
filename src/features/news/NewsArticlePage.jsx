@@ -104,7 +104,7 @@ function NewsArticlePage() {
             </div>
             <aside className="news-article__aside">
               <span>BLACQVIBES RADIO</span>
-              <p>Stories and updates from Eldoret, Kenya.</p>
+              <p>Stories and updates from across Kenya.</p>
               <Button to="/news" variant="text">
                 MORE NEWS <span aria-hidden="true">↗</span>
               </Button>
