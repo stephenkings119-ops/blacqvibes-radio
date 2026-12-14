@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react";
 import { useBlocker } from "react-router-dom";
 import { RADIO_STREAM_URL } from "../../config/radio";
-import { mapSocialLinksToFields, mapWebsiteSettingsForEditor } from "../../data/siteSettingsMapping.js";
+import { mapSocialLinksToFields, mapWebsiteSettingsForEditor, normalizeSocialLinksForEditor } from "../../data/siteSettingsMapping.js";
 import { useAdminAuth } from "./adminAuthContext";
 import { loadSettings, saveRadioSettings, saveWebsiteSettings } from "./settingsManagementRepository.js";
 import { isActiveMasterAdmin } from "./settingsValidation.js";
+import SocialMediaAccountsManager from "./SocialMediaAccountsManager.jsx";
 import "./mix-news-management.css";
 import "./settings-management.css";
 
 const defaults = mapWebsiteSettingsForEditor(null);
-const blankWebsite = { ...defaults, ...mapSocialLinksToFields(defaults.social_links) };
+const blankWebsite = {
+  ...defaults,
+  ...mapSocialLinksToFields(defaults.social_links),
+  socialAccounts: normalizeSocialLinksForEditor(defaults.social_links),
+};
 
 export default function SettingsManagementPage() {
   const { profile } = useAdminAuth();
@@ -74,8 +79,13 @@ export default function SettingsManagementPage() {
     try {
       const result = await saveWebsiteSettings(website, existingSocialLinks);
       const mapped = mapWebsiteSettingsForEditor(result);
-      setWebsite({ ...mapped, ...mapSocialLinksToFields(result.social_links) });
-      setSavedWebsite({ ...mapped, ...mapSocialLinksToFields(result.social_links) });
+      const nextWebsite = {
+        ...mapped,
+        ...mapSocialLinksToFields(result.social_links),
+        socialAccounts: normalizeSocialLinksForEditor(result.social_links),
+      };
+      setWebsite(nextWebsite);
+      setSavedWebsite(nextWebsite);
       setExistingSocialLinks(result.social_links);
       setWebsiteNotice("Website settings saved.");
     } catch (error) {
@@ -114,10 +124,15 @@ export default function SettingsManagementPage() {
             <label className="admin-field"><span>CONTACT EMAIL</span><input autoComplete="email" onChange={(event) => updateWebsite("contact_email", event.target.value)} type="email" value={website.contact_email} /></label>
             <label className="admin-field"><span>WHATSAPP PHONE</span><input autoComplete="tel" onChange={(event) => updateWebsite("whatsapp_phone", event.target.value)} type="tel" value={website.whatsapp_phone} /></label>
             <label className="admin-field settings-form__wide"><span>WHATSAPP URL</span><input autoComplete="url" onChange={(event) => updateWebsite("whatsapp_url", event.target.value)} placeholder="https://wa.me/…" type="url" value={website.whatsapp_url} /></label>
-            <label className="admin-field"><span>INSTAGRAM URL</span><input autoComplete="url" onChange={(event) => updateWebsite("instagram", event.target.value)} placeholder="https://www.instagram.com/…" type="url" value={website.instagram} /></label>
-            <label className="admin-field"><span>FACEBOOK URL</span><input autoComplete="url" onChange={(event) => updateWebsite("facebook", event.target.value)} placeholder="https://www.facebook.com/…" type="url" value={website.facebook} /></label>
-            <label className="admin-field"><span>YOUTUBE URL</span><input autoComplete="url" onChange={(event) => updateWebsite("youtube", event.target.value)} placeholder="https://www.youtube.com/…" type="url" value={website.youtube} /></label>
-            <p className="content-note settings-form__wide">The approved schema stores the social URLs in its existing `social_links` JSON array. Other existing social entries are preserved when these three links are saved.</p>
+            <div className="settings-form__wide social-accounts-section">
+              <h3>Social Media Accounts</h3>
+              <p className="content-note">Add, edit, reorder, activate or deactivate the station&apos;s social profiles. Only active accounts appear publicly, in the order shown here. Changes are saved when you save the website settings below.</p>
+              <SocialMediaAccountsManager
+                accounts={Array.isArray(website.socialAccounts) ? website.socialAccounts : []}
+                onChange={(socialAccounts) => updateWebsite("socialAccounts", socialAccounts)}
+              />
+            </div>
+            <p className="content-note settings-form__wide">Social accounts are stored in the existing `social_links` JSON array in `website_settings`. Use HTTPS profile URLs only — unsafe schemes and embedded credentials are rejected.</p>
             <div className="content-form__actions settings-form__wide"><button className="admin-button" disabled={savingWebsite} type="submit">{savingWebsite ? "Saving…" : "Save website settings"}</button></div>
           </form>
         </section>

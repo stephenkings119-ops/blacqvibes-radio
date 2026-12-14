@@ -1,5 +1,5 @@
 import { getSupabaseClient } from "../../lib/supabaseClient.js";
-import { mapSocialLinksToFields, mapWebsiteSettingsForEditor } from "../../data/siteSettingsMapping.js";
+import { mapSocialLinksToFields, mapWebsiteSettingsForEditor, normalizeSocialLinksForEditor } from "../../data/siteSettingsMapping.js";
 import { buildSocialLinks, validateRadioStreamUrl, validateWebsiteSettings } from "./settingsValidation.js";
 
 export async function loadSettings({ client = getSupabaseClient(), fallbackStreamUrl = "" } = {}) {
@@ -11,7 +11,11 @@ export async function loadSettings({ client = getSupabaseClient(), fallbackStrea
   if (radioResult.error) throw radioResult.error;
   const website = mapWebsiteSettingsForEditor(websiteResult.data);
   return {
-    website: { ...website, ...mapSocialLinksToFields(website.social_links) },
+    website: {
+      ...website,
+      ...mapSocialLinksToFields(website.social_links),
+      socialAccounts: normalizeSocialLinksForEditor(website.social_links),
+    },
     existingSocialLinks: website.social_links,
     radioStreamUrl: radioResult.data
       ? (typeof radioResult.data.stream_url === "string" ? radioResult.data.stream_url : "")

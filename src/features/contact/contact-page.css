@@ -84,7 +84,7 @@
 
 .contact-hero__link span,
 .contact-channel__arrow,
-.contact-social a span {
+.contact-social a span:last-child {
   color: #c8102e;
 }
 
@@ -176,11 +176,25 @@
 }
 
 .contact-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   color: #ffffff;
   font-size: var(--type-xs);
   font-weight: 800;
   letter-spacing: 0.08em;
   transition: color var(--duration-fast) var(--ease-out);
+}
+
+.contact-social a:focus-visible {
+  outline: 2px solid #c8102e;
+  outline-offset: 3px;
+}
+
+.contact-social .social-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
 }
 
 .contact-social a:hover {

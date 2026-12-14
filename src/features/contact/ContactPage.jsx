@@ -3,6 +3,7 @@ import Button from "../../components/ui/Button";
 import Container from "../../components/ui/Container";
 import { ContentError, ContentLoading } from "../../components/ui/ContentState";
 import SectionHeading from "../../components/ui/SectionHeading";
+import SocialIcon from "../../components/ui/SocialIcon.jsx";
 import { useSiteSettings } from "../../data/siteSettingsContext.js";
 import { getContactPageContent } from "../../data/contentRepository";
 import useContentQuery from "../../data/useContentQuery";
@@ -152,9 +153,16 @@ function ContactPage() {
             <div className="contact-social">
               <span className="contact-social__label">FOLLOW THE FREQUENCY</span>
               <nav aria-label="Contact social media">
-                {socialLinks.map(({ href, label }) => (
-                  <a href={href} key={label} rel="noreferrer" target="_blank">
-                    {label} <span aria-hidden="true">↗</span>
+                {socialLinks.map(({ href, label, platform }) => (
+                  <a
+                    aria-label={`${label} (opens in a new tab)`}
+                    href={href}
+                    key={`${platform}-${href}-${label}`}
+                    rel="noreferrer noopener"
+                    target="_blank"
+                  >
+                    <SocialIcon platform={platform} />
+                    <span>{label}</span> <span aria-hidden="true">↗</span>
                   </a>
                 ))}
               </nav>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { navigationItems } from "../../app/navigation";
 import { useSiteSettings } from "../../data/siteSettingsContext.js";
 import Container from "../ui/Container";
+import SocialIcon from "../ui/SocialIcon.jsx";
 
 const copyrightYear = new Date().getFullYear();
 
@@ -34,9 +35,17 @@ function SiteFooter() {
             {contact.email.href && <a href={contact.email.href}>{contact.email.label}</a>}
             {contact.whatsapp.href && <a href={contact.whatsapp.href} rel="noreferrer" target="_blank">{contact.whatsapp.label || "WhatsApp"}</a>}
             <nav aria-label="Social media" className="site-footer__social">
-              {socialLinks.map(({ href, label }) => (
-                <a href={href} key={label} rel="noreferrer" target="_blank">
-                  {label}
+              {socialLinks.map(({ href, label, platform }) => (
+                <a
+                  aria-label={`${label} (opens in a new tab)`}
+                  href={href}
+                  key={`${platform}-${href}-${label}`}
+                  rel="noreferrer noopener"
+                  target="_blank"
+                  title={label}
+                >
+                  <SocialIcon platform={platform} />
+                  <span className="site-footer__social-label">{label}</span>
                 </a>
               ))}
             </nav>

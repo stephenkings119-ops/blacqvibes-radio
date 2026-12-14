@@ -29,16 +29,25 @@ export const siteConfig = {
   },
   socialLinks: [
     {
+      platform: "instagram",
       label: "INSTAGRAM",
       href: "https://www.instagram.com/blacqvibes_radio/",
+      isActive: true,
+      displayOrder: 0,
     },
     {
+      platform: "facebook",
       label: "FACEBOOK",
       href: "https://www.facebook.com/profile.php?id=61594540905070",
+      isActive: true,
+      displayOrder: 1,
     },
     {
+      platform: "youtube",
       label: "YOUTUBE",
       href: "https://youtube.com/@blacqvibes_radio",
+      isActive: true,
+      displayOrder: 2,
     },
   ],
 };
