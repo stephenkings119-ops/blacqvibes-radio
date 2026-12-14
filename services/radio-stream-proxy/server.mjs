@@ -26,6 +26,10 @@ function sendCorsPreflight(response, allowedMethods, allowHeaders = "Content-Typ
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": allowedMethods.join(", "),
     "Access-Control-Allow-Headers": allowHeaders,
+    // Chrome Private Network Access: the public *.ts.net name resolves to a
+    // local/Tailscale address for tailnet visitors, so browsers require this
+    // opt-in before a public page may load the stream/metadata at all.
+    "Access-Control-Allow-Private-Network": "true",
     "Access-Control-Max-Age": "86400",
     "Cache-Control": "no-store",
     "Content-Length": "0",
@@ -145,6 +149,7 @@ export function createStreamProxyServer({ fetchImpl = fetch } = {}) {
           "Content-Length": body.byteLength,
           "Cache-Control": "no-store",
           "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Private-Network": "true",
           "X-Content-Type-Options": "nosniff",
           "Referrer-Policy": "no-referrer",
         });
@@ -201,6 +206,7 @@ export function createStreamProxyServer({ fetchImpl = fetch } = {}) {
       };
       if (isArtwork || isStream) {
         responseHeaders["Access-Control-Allow-Origin"] = "*";
+        responseHeaders["Access-Control-Allow-Private-Network"] = "true";
       }
       for (const name of isStream ? ["accept-ranges", "content-length", "content-range"] : ["content-length"]) {
         const value = upstream.headers.get(name);

@@ -25,6 +25,7 @@ test("only the exact stream path proxies audio and preserves byte ranges", async
     assert.equal(response.status, 206);
     assert.equal(response.headers.get("content-type"), "audio/mpeg");
     assert.equal(response.headers.get("access-control-allow-origin"), "*");
+    assert.equal(response.headers.get("access-control-allow-private-network"), "true");
     assert.equal(response.headers.get("content-range"), "bytes 0-2/3");
     assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [0x49, 0x44, 0x33]);
     assert.equal(observedUrl, `http://127.0.0.1${STREAM_PATH}`);
@@ -51,6 +52,7 @@ test("stream answers CORS preflight without touching the upstream", async () => 
     const preflight = await fetch(`${base}${STREAM_PATH}`, { method: "OPTIONS" });
     assert.equal(preflight.status, 204);
     assert.equal(preflight.headers.get("access-control-allow-origin"), "*");
+    assert.equal(preflight.headers.get("access-control-allow-private-network"), "true");
     assert.match(preflight.headers.get("access-control-allow-methods"), /GET/);
     assert.match(preflight.headers.get("access-control-allow-headers"), /Range/);
     assert.equal(upstreamCalls, 0);
@@ -83,6 +85,7 @@ test("only the exact public nowplaying path proxies JSON with CORS", async () =>
     const response = await fetch(`${base}${NOWPLAYING_PATH}`);
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("access-control-allow-origin"), "*");
+    assert.equal(response.headers.get("access-control-allow-private-network"), "true");
     assert.deepEqual(await response.json(), payload);
     assert.equal(observedUrl, `http://127.0.0.1${NOWPLAYING_PATH}`);
 

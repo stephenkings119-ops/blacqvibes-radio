@@ -5,6 +5,7 @@ import { getBroadcastShowDirectory } from "../../data/contentRepository";
 import RadioPlayerContext from "./radioPlayerContext";
 import { getNowPlayingUrl, mapAzuraCastNowPlaying } from "./nowPlaying";
 import { resolveBroadcast } from "./broadcast";
+import { ensureSharedGraph } from "./visualizerGraph";
 
 const NOW_PLAYING_POLL_INTERVAL_MS = 15000;
 const SCHEDULE_REFRESH_MS = 5 * 60 * 1000;
@@ -181,6 +182,15 @@ export function RadioPlayerProvider({ children }) {
     // mode must stay consistent once the element is captured by Web Audio,
     // so it applies to radio and on-demand media alike.
     audio.crossOrigin = "anonymous";
+    // Attach the shared Web Audio graph before playback starts: a
+    // MediaElementSource created mid-playback captures silence in Chrome,
+    // which would leave the Listen Live visualizer flat on first play.
+    try {
+      const graph = ensureSharedGraph(audio);
+      graph?.context.resume?.().catch(() => {});
+    } catch {
+      // Playback continues without analysis if Web Audio is unavailable.
+    }
     if (audio.getAttribute("src") !== url) {
       audio.setAttribute("src", url);
       audio.load();
@@ -251,6 +261,7 @@ export function RadioPlayerProvider({ children }) {
       <audio
         aria-hidden="true"
         className="visually-hidden"
+        crossOrigin="anonymous"
         onCanPlay={() =>
           setPlaybackState((state) =>
             state === "connecting" ? "ready" : state

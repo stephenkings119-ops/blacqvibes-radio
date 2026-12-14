@@ -1,57 +1,34 @@
 import { useEffect, useRef, useState } from "react";
-import StatusBadge from "../../components/ui/StatusBadge";
 import { useRadioPlayer } from "./useRadioPlayer";
+import { ensureSharedGraph, getSharedGraph } from "./visualizerGraph";
 import { selectBarLevels, smoothLevels } from "./visualizerBars";
 import "./radio-visualizer.css";
 
-let sharedGraph = null;
-
-function ensureGraph(audio) {
-  if (!audio) return null;
-  if (sharedGraph) {
-    return sharedGraph.element === audio ? sharedGraph : null;
-  }
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return null;
-
-  const context = new AudioContextClass();
-  const source = context.createMediaElementSource(audio);
-  const analyser = context.createAnalyser();
-  analyser.fftSize = 2048;
-  analyser.smoothingTimeConstant = 0.82;
-  source.connect(analyser);
-  analyser.connect(context.destination);
-
-  sharedGraph = {
-    analyser,
-    context,
-    element: audio,
-    frequencyData: new Uint8Array(analyser.frequencyBinCount),
-    source,
-    timeDomainData: new Uint8Array(analyser.fftSize),
-  };
-  return sharedGraph;
-}
-
-function RadioVisualizer({ artworkUrl, badgeLabel, badgeStatus = "live", subtitle, title }) {
+function RadioVisualizer() {
   const { audioRef, isPlaying } = useRadioPlayer();
   const canvasRef = useRef(null);
   const levelsRef = useRef([]);
   const isPlayingRef = useRef(false);
+  const lastResumeRef = useRef(0);
   const [hasGraph, setHasGraph] = useState(false);
-  const [failedArtworkUrl, setFailedArtworkUrl] = useState(null);
 
   useEffect(() => {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
 
   useEffect(() => {
-    const resume = () => {
-      sharedGraph?.context.resume?.().catch(() => {});
+    const ensureAndResume = () => {
+      if (!audioRef.current) return;
+      try {
+        const graph = ensureSharedGraph(audioRef.current);
+        graph?.context.resume?.().catch(() => {});
+      } catch {
+        // Playback continues without analysis if Web Audio is unavailable.
+      }
     };
-    window.addEventListener("pointerdown", resume);
-    return () => window.removeEventListener("pointerdown", resume);
-  }, []);
+    window.addEventListener("pointerdown", ensureAndResume);
+    return () => window.removeEventListener("pointerdown", ensureAndResume);
+  }, [audioRef]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -136,8 +113,21 @@ function RadioVisualizer({ artworkUrl, badgeLabel, badgeStatus = "live", subtitl
     function step() {
       rafId = null;
       if (cancelled) return;
-      const graph = sharedGraph;
-      if (!graph) return;
+      const graph = getSharedGraph();
+      if (!graph) {
+        if (isPlayingRef.current && !reducedMotion) {
+          rafId = requestAnimationFrame(step);
+        }
+        return;
+      }
+
+      if (graph.context.state === "suspended") {
+        const now = Date.now();
+        if (now - lastResumeRef.current > 500) {
+          lastResumeRef.current = now;
+          graph.context.resume?.().catch(() => {});
+        }
+      }
 
       graph.analyser.getByteFrequencyData(graph.frequencyData);
       const targets = selectBarLevels(graph.frequencyData, barCount());
@@ -167,13 +157,13 @@ function RadioVisualizer({ artworkUrl, badgeLabel, badgeStatus = "live", subtitl
 
     const resizeObserver = new ResizeObserver(() => {
       resize();
-      if (!sharedGraph) drawIdle();
+      if (!getSharedGraph()) drawIdle();
     });
     resizeObserver.observe(canvas);
 
     if (isPlaying && audioRef.current) {
       try {
-        const graph = ensureGraph(audioRef.current);
+        const graph = ensureSharedGraph(audioRef.current);
         if (graph) {
           graph.context.resume?.().catch(() => {});
           setHasGraph(true);
@@ -182,7 +172,7 @@ function RadioVisualizer({ artworkUrl, badgeLabel, badgeStatus = "live", subtitl
       } catch {
         setHasGraph(false);
       }
-    } else if (sharedGraph && !reducedMotion) {
+    } else if (getSharedGraph() && !reducedMotion) {
       startLoop();
     }
 
@@ -193,44 +183,15 @@ function RadioVisualizer({ artworkUrl, badgeLabel, badgeStatus = "live", subtitl
     };
   }, [audioRef, isPlaying]);
 
-  const failedArtwork = Boolean(artworkUrl) && failedArtworkUrl === artworkUrl;
-
   return (
-    <section aria-label="Live audio visualizer" className="radio-visualizer">
-      <div className="radio-visualizer__top">
-        <div className="radio-visualizer__identity">
-          <div className="radio-visualizer__artwork">
-            {artworkUrl && !failedArtwork ? (
-              <img
-                alt={`${title || "Track"} artwork`}
-                onError={() => setFailedArtworkUrl(artworkUrl)}
-                src={artworkUrl}
-              />
-            ) : (
-              <img alt="" className="radio-visualizer__logo-fallback" src="/logo.png" />
-            )}
-          </div>
-          <div className="radio-visualizer__meta">
-            <span className="radio-visualizer__eyebrow">BLACQVIBES RADIO · LIVE VISUALIZER</span>
-            <h2 className="radio-visualizer__title">{title || "BlacqVibes Radio"}</h2>
-            {subtitle && <p className="radio-visualizer__subtitle">{subtitle}</p>}
-          </div>
-        </div>
-        <div className="radio-visualizer__brand">
-          <img alt="BlacqVibes Radio" className="radio-visualizer__logo" src="/logo.png" />
-          {badgeLabel && <StatusBadge status={badgeStatus}>{badgeLabel}</StatusBadge>}
-        </div>
-      </div>
-
-      <div className="radio-visualizer__stage">
-        <canvas aria-hidden="true" className="radio-visualizer__canvas" ref={canvasRef} />
-        {!hasGraph && (
-          <p className="radio-visualizer__hint">
-            {isPlaying ? "Starting visualizer" : "Press play — the visualizer reacts to the live audio"}
-          </p>
-        )}
-      </div>
-    </section>
+    <div className="radio-visualizer">
+      <canvas aria-hidden="true" className="radio-visualizer__canvas" ref={canvasRef} />
+      {!hasGraph && (
+        <p className="radio-visualizer__hint">
+          {isPlaying ? "Starting visualizer" : "Press play — the visualizer reacts to the live audio"}
+        </p>
+      )}
+    </div>
   );
 }
 
