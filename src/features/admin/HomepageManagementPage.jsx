@@ -10,6 +10,7 @@ import {
   setHomepagePlacementActive,
   updateHomepagePlacement,
 } from "./homepageManagementRepository";
+import HomepageSettingsEditor from "./HomepageSettingsEditor";
 import "./mix-news-management.css";
 import "./homepage-management.css";
 
@@ -111,6 +112,8 @@ export default function HomepageManagementPage() {
 
       {error && <div className="admin-alert" role="alert">{error}<button className="admin-text-button" onClick={() => { setError(""); refresh(); }} type="button">Retry / refresh</button></div>}
       {notice && <p className="content-form__message" role="status">{notice}</p>}
+
+      <HomepageSettingsEditor canSave={can("edit") || can("create")} />
 
       <section aria-labelledby="homepage-preview-title" className="admin-card homepage-preview">
         <div className="homepage-preview__heading"><div><span className="admin-eyebrow">LIVE PLACEMENT PREVIEW</span><h2 id="homepage-preview-title">Homepage sections</h2><p>{activeCount} active placement{activeCount === 1 ? "" : "s"} currently selected.</p></div><span className="content-status content-status--published">DATABASE PREVIEW</span></div>

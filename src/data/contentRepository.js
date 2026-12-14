@@ -1,7 +1,7 @@
 import { siteConfig } from "../config/site";
 import { getPublicSupabaseClient } from "../lib/supabaseClient";
 import { formatContentDate } from "../utils/contentFormatters";
-import { homePageContent } from "./local/homePageContent";
+import { getHomepageSettings } from "./homepageSettingsRepository";
 import { mixContent } from "./local/mixContent";
 import { podcastContent } from "./local/podcastContent";
 import { showContent } from "./local/showContent";
@@ -41,6 +41,10 @@ const MIX_COLUMNS = `
   artwork:media_assets!mixes_artwork_asset_id_fkey(${MEDIA_ASSET_COLUMNS}),
   audio:media_assets!mixes_audio_asset_id_fkey(${MEDIA_ASSET_COLUMNS})
 `;
+const PRESENTER_COLUMNS = `
+  id,name,slug,bio,status,published_at,archived_at,
+  artwork:media_assets!presenters_artwork_asset_id_fkey(${MEDIA_ASSET_COLUMNS})
+`;
 const NEWS_ARTICLE_COLUMNS = `
   id,title,slug,excerpt,body,author_name,featured_rank,status,published_at,archived_at,
   category:news_categories!news_articles_category_id_fkey(name,is_active),
@@ -49,25 +53,39 @@ const NEWS_ARTICLE_COLUMNS = `
 
 export async function getHomePageContent() {
   const client = getPublicSupabaseClient();
-  const rows = await executeRows(
-    client
-      .from("homepage_featured_items")
-      .select(
-        `
+  const featuredSelect = (withPresenter) => `
           slot,position,
           show:shows!homepage_featured_items_show_id_fkey(${SHOW_COLUMNS}),
           episode:podcast_episodes!homepage_featured_items_episode_id_fkey(${PODCAST_EPISODE_COLUMNS}),
           mix:mixes!homepage_featured_items_mix_id_fkey(${MIX_COLUMNS}),
-          article:news_articles!homepage_featured_items_article_id_fkey(${NEWS_ARTICLE_COLUMNS})
-        `,
-      )
-      .eq("is_active", true)
-      .order("slot", { ascending: true })
-      .order("position", { ascending: true }),
-  );
+          article:news_articles!homepage_featured_items_article_id_fkey(${NEWS_ARTICLE_COLUMNS})${
+            withPresenter
+              ? `,\n          presenter:presenters!homepage_featured_items_presenter_id_fkey(${PRESENTER_COLUMNS})`
+              : ""
+          }
+        `;
+
+  const loadRows = async (withPresenter) =>
+    executeRows(
+      client
+        .from("homepage_featured_items")
+        .select(featuredSelect(withPresenter))
+        .eq("is_active", true)
+        .order("slot", { ascending: true })
+        .order("position", { ascending: true }),
+    );
+
+  let rows;
+  try {
+    rows = await loadRows(true);
+  } catch {
+    // Pre-migration databases have no presenter placement column yet.
+    rows = await loadRows(false);
+  }
 
   const featured = {
     featuredShows: [],
+    featuredPresenters: [],
     latestPodcasts: [],
     featuredMixes: [],
     latestNews: [],
@@ -78,13 +96,11 @@ export async function getHomePageContent() {
     if (item) featured[item.key].push(item.value);
   });
 
+  const settings = await getHomepageSettings({ client });
+
   return {
-    ...homePageContent,
-    hero: {
-      ...homePageContent.hero,
-      title: siteConfig.brand.name,
-      location: siteConfig.brand.location,
-    },
+    hero: settings.hero,
+    sections: settings.sections,
     ...featured,
   };
 }
@@ -437,6 +453,8 @@ function mapHomepageFeaturedItem(row) {
     content = mapShow(row.show);
     value = {
       ...mapHomeCard(content, "SHOW"),
+      presenterName: content.presenterName,
+      schedules: content.schedules,
       href: `/shows/${content.slug}`,
     };
   } else if (row.slot === "latest_podcasts" && isEligibleEpisode(row.episode)) {
@@ -456,6 +474,10 @@ function mapHomepageFeaturedItem(row) {
       meta: content.genre,
       href: `/mixes/${content.slug}`,
     };
+  } else if (row.slot === "featured_presenters" && isEligiblePublished(row.presenter)) {
+    key = "featuredPresenters";
+    content = mapPresenter(row.presenter);
+    value = content;
   } else if (
     row.slot === "latest_news" &&
     isEligibleNewsArticle(row.article)
@@ -465,6 +487,7 @@ function mapHomepageFeaturedItem(row) {
     value = {
       ...mapHomeCard(content, content.category || "NEWS"),
       meta: content.author,
+      publishedAt: content.publishedAt,
       href: `/news/${content.slug}`,
     };
   } else {
@@ -480,6 +503,18 @@ function mapHomepageFeaturedItem(row) {
   }
 
   return { key, value };
+}
+
+function mapPresenter(row) {
+  const artworkUrl = getPublicMediaUrl(row.artwork, "image");
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    bio: row.bio,
+    imageSrc: artworkUrl,
+    imageAlt: artworkUrl ? row.artwork.alt_text : null,
+  };
 }
 
 function mapHomeCard(item, eyebrow) {
