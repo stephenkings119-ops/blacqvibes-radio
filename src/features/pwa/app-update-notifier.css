@@ -1,0 +1,153 @@
+.app-update-notifier {
+  position: fixed;
+  z-index: 70;
+  right: max(var(--page-gutter), calc((100vw - 94rem) / 2));
+  bottom: calc(var(--space-4) + 6.5rem);
+  left: max(var(--page-gutter), calc((100vw - 94rem) / 2));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  border: 1px solid rgb(200 16 46 / 55%);
+  background:
+    linear-gradient(110deg, rgb(200 16 46 / 14%), transparent 42%),
+    rgb(23 23 23 / 97%);
+  box-shadow: var(--shadow-player);
+  padding: var(--space-4) var(--space-5);
+  backdrop-filter: blur(18px);
+  animation: app-update-enter 320ms var(--ease-out) both;
+}
+
+.app-update-notifier__mark {
+  display: flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+  border: 1px solid var(--color-border);
+  background: linear-gradient(145deg, #252525, #101010);
+}
+
+.app-update-notifier__mark span {
+  width: 2px;
+  height: 0.65rem;
+  background: var(--color-silver);
+}
+
+.app-update-notifier__mark span:nth-child(2) {
+  height: 1.1rem;
+}
+
+.app-update-notifier__mark span:nth-child(3) {
+  height: 1.45rem;
+  background: var(--color-crimson);
+}
+
+.app-update-notifier__copy {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.app-update-notifier__copy strong {
+  color: var(--color-white);
+  font-size: var(--type-sm);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.app-update-notifier__copy p {
+  margin: 0;
+  color: var(--color-silver);
+  font-size: var(--type-xs);
+  line-height: 1.45;
+}
+
+.app-update-notifier__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.app-update-notifier__update,
+.app-update-notifier__later {
+  min-height: 2.75rem;
+  border-radius: var(--radius-pill, 999px);
+  padding: 0.65rem 1.35rem;
+  font-size: var(--type-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+.app-update-notifier__update {
+  border: 1px solid var(--color-crimson);
+  background: var(--color-crimson);
+  color: var(--color-white);
+}
+
+.app-update-notifier__update:hover:not(:disabled) {
+  background: #a50d26;
+}
+
+.app-update-notifier__later {
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-silver);
+}
+
+.app-update-notifier__later:hover:not(:disabled) {
+  border-color: var(--color-white);
+  color: var(--color-white);
+}
+
+.app-update-notifier__update:disabled,
+.app-update-notifier__later:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.app-update-notifier__update:focus-visible,
+.app-update-notifier__later:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+@keyframes app-update-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 40rem) {
+  .app-update-notifier {
+    grid-template-columns: auto minmax(0, 1fr);
+    bottom: calc(var(--space-4) + 6.75rem);
+    padding: var(--space-4);
+  }
+
+  .app-update-notifier__actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .app-update-notifier__update,
+  .app-update-notifier__later {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-update-notifier {
+    animation: none;
+  }
+}
