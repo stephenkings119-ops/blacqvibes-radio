@@ -81,7 +81,12 @@ export async function getHomePageContent() {
     rows = await loadRows(true);
   } catch {
     // Pre-migration databases have no presenter placement column yet.
-    rows = await loadRows(false);
+    try {
+      rows = await loadRows(false);
+    } catch {
+      // homepage_featured_items table may not exist yet.
+      rows = [];
+    }
   }
 
   const featured = {
@@ -92,16 +97,25 @@ export async function getHomePageContent() {
     latestNews: [],
   };
 
-  rows.forEach((row) => {
-    const item = mapHomepageFeaturedItem(row);
-    if (item) featured[item.key].push(item.value);
-  });
+  try {
+    rows.forEach((row) => {
+      const item = mapHomepageFeaturedItem(row);
+      if (item) featured[item.key].push(item.value);
+    });
+  } catch {
+    // A malformed row must not blank the entire homepage.
+  }
 
-  const settings = await getHomepageSettings({ client });
+  let settings;
+  try {
+    settings = await getHomepageSettings({ client });
+  } catch {
+    settings = mapHomepageSettings(null);
+  }
 
   return {
-    hero: settings.hero,
-    sections: settings.sections,
+    hero: settings?.hero ?? mapHomepageSettings(null).hero,
+    sections: settings?.sections ?? mapHomepageSettings(null).sections,
     ...featured,
   };
 }

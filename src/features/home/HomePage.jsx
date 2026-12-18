@@ -344,25 +344,36 @@ function HomePage() {
     );
   }
 
-  const { hero, sections } = homePageContent;
+  const { hero, sections } = homePageContent || {};
+  const safeHero = hero || {
+    eyebrow: "ONLINE RADIO · MUSIC · ENTERTAINMENT",
+    headline: siteConfig.station.footerTagline,
+    description: station?.description,
+    imageSrc: null,
+    imageAlt: "",
+    primary: { label: "LISTEN LIVE", to: "/live" },
+    secondary: { label: "EXPLORE SHOWS", to: "/shows" },
+  };
+  const safeSections = Array.isArray(sections) ? sections : [];
+
   const itemsByKey = {
-    shows: homePageContent.featuredShows || [],
-    presenters: homePageContent.featuredPresenters || [],
-    podcasts: homePageContent.latestPodcasts || [],
-    mixes: homePageContent.featuredMixes || [],
-    news: homePageContent.latestNews || [],
+    shows: homePageContent?.featuredShows || [],
+    presenters: homePageContent?.featuredPresenters || [],
+    podcasts: homePageContent?.latestPodcasts || [],
+    mixes: homePageContent?.featuredMixes || [],
+    news: homePageContent?.latestNews || [],
   };
 
   return (
     <div className="home-page">
       <section aria-labelledby="home-hero-title" className="home-hero">
         <div aria-hidden="true" className="home-hero__artwork">
-          {hero.imageSrc ? (
+          {safeHero.imageSrc ? (
             <img
               alt=""
               className="home-hero__image"
               fetchPriority="high"
-              src={hero.imageSrc}
+              src={safeHero.imageSrc}
             />
           ) : (
             <img
@@ -391,19 +402,19 @@ function HomePage() {
               <span>{brand.descriptor}</span>
             </span>
           </div>
-          <p className="home-hero__eyebrow">{hero.eyebrow}</p>
+          <p className="home-hero__eyebrow">{safeHero.eyebrow}</p>
           <h1 className="home-hero__title" id="home-hero-title">
-            <HeadlineWithAccent text={hero.headline} />
+            <HeadlineWithAccent text={safeHero.headline} />
           </h1>
           <p className="home-hero__description">
-            {hero.description || station.description}
+            {safeHero.description || station?.description}
           </p>
           <div className="home-hero__actions">
-            <DestinationButton to={hero.primary.to}>
-              {hero.primary.label} <span aria-hidden="true">↗</span>
+            <DestinationButton to={safeHero.primary.to}>
+              {safeHero.primary.label} <span aria-hidden="true">↗</span>
             </DestinationButton>
-            <DestinationButton to={hero.secondary.to} variant="secondary">
-              {hero.secondary.label}
+            <DestinationButton to={safeHero.secondary.to} variant="secondary">
+              {safeHero.secondary.label}
             </DestinationButton>
           </div>
           <StationStatus />
@@ -413,31 +424,36 @@ function HomePage() {
         </span>
       </section>
 
-      {(sections || [])
+      {(safeSections || [])
         .filter((section) => section.visible !== false)
         .map((section) => {
-          switch (section.key) {
-            case "shows":
-              return <ShowsSection items={itemsByKey.shows} key={section.key} section={section} />;
-            case "presenters":
-              return <PresentersSection items={itemsByKey.presenters} key={section.key} section={section} />;
-            case "podcasts":
-              return <CardsSection items={itemsByKey.podcasts} key={section.key} kind="podcasts" section={section} />;
-            case "mixes":
-              return <CardsSection items={itemsByKey.mixes} key={section.key} kind="mixes" section={section} />;
-            case "news":
-              return <NewsSection items={itemsByKey.news} key={section.key} section={section} />;
-            case "cta":
-              return (
-                <CtaSection
-                  heroImageSrc={hero.imageSrc}
-                  key={section.key}
-                  section={section}
-                  stationDescription={station.description}
-                />
-              );
-            default:
-              return null;
+          try {
+            switch (section.key) {
+              case "shows":
+                return <ShowsSection items={itemsByKey.shows} key={section.key} section={section} />;
+              case "presenters":
+                return <PresentersSection items={itemsByKey.presenters} key={section.key} section={section} />;
+              case "podcasts":
+                return <CardsSection items={itemsByKey.podcasts} key={section.key} kind="podcasts" section={section} />;
+              case "mixes":
+                return <CardsSection items={itemsByKey.mixes} key={section.key} kind="mixes" section={section} />;
+              case "news":
+                return <NewsSection items={itemsByKey.news} key={section.key} section={section} />;
+              case "cta":
+                return (
+                  <CtaSection
+                    heroImageSrc={safeHero.imageSrc}
+                    key={section.key}
+                    section={section}
+                    stationDescription={station?.description}
+                  />
+                );
+              default:
+                return null;
+            }
+          } catch {
+            // A section rendering error must not blank the entire homepage.
+            return null;
           }
         })}
     </div>
