@@ -117,3 +117,43 @@ function mapArticle(row) {
     updatedAt: row.updated_at,
   };
 }
+
+export async function deleteNewsArticle(articleId) {
+  const supabase = getSupabaseClient();
+
+  const { data: article, error: fetchError } = await supabase
+    .from("news_articles")
+    .select("image_asset_id")
+    .eq("id", articleId)
+    .maybeSingle();
+
+  if (fetchError) throw fetchError;
+  if (!article) throw new Error("News article not found.");
+
+  const { error } = await supabase
+    .from("news_articles")
+    .delete()
+    .eq("id", articleId);
+
+  if (error) throw error;
+
+  if (article.image_asset_id) {
+    await supabase
+      .from("media_assets")
+      .delete()
+      .eq("id", article.image_asset_id);
+  }
+
+  return { deletedId: articleId };
+}
+
+export async function deleteNewsCategory(categoryId) {
+  const { error } = await getSupabaseClient()
+    .from("news_categories")
+    .delete()
+    .eq("id", categoryId);
+
+  if (error) throw error;
+
+  return { deletedId: categoryId };
+}

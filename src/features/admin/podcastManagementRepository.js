@@ -109,3 +109,26 @@ function mapPodcastRecord(row) {
     updatedAt: row.updated_at,
   };
 }
+
+export async function deletePodcast(podcastId) {
+  const supabase = getSupabaseClient();
+
+  const { data: podcast, error: fetchError } = await supabase
+    .from("podcasts")
+    .select("artwork_asset_id")
+    .eq("id", podcastId)
+    .maybeSingle();
+
+  if (fetchError) throw fetchError;
+  if (!podcast) throw new Error("Podcast not found.");
+
+  const { error } = await supabase.from("podcasts").delete().eq("id", podcastId);
+
+  if (error) throw error;
+
+  if (podcast.artwork_asset_id) {
+    await supabase.from("media_assets").delete().eq("id", podcast.artwork_asset_id);
+  }
+
+  return { deletedId: podcastId };
+}

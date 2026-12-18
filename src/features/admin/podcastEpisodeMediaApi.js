@@ -9,6 +9,14 @@ const allowedAudioTypes = new Set([
   "audio/wav",
 ]);
 
+const videoMaxBytes = 500 * 1024 * 1024;
+const allowedVideoTypes = new Set([
+  "video/mp4",
+  "video/webm",
+  "video/ogg",
+  "video/quicktime",
+]);
+
 export function validateEpisodeAudio(file) {
   if (!file) return "Choose an audio file to upload.";
   if (!allowedAudioTypes.has(file.type)) {
@@ -16,6 +24,17 @@ export function validateEpisodeAudio(file) {
   }
   if (file.size < 1 || file.size > audioMaxBytes) {
     return "Audio must be larger than 0 bytes and no more than 200 MiB.";
+  }
+  return "";
+}
+
+export function validateEpisodeVideo(file) {
+  if (!file) return "Choose a video file to upload.";
+  if (!allowedVideoTypes.has(file.type)) {
+    return "Choose an MP4, WebM, OGG or QuickTime video file.";
+  }
+  if (file.size < 1 || file.size > videoMaxBytes) {
+    return "Video must be larger than 0 bytes and no more than 500 MiB.";
   }
   return "";
 }
@@ -44,6 +63,30 @@ export async function uploadEpisodeAudio(file, idempotencyKey) {
   return asset;
 }
 
+export async function uploadEpisodeVideo(file, idempotencyKey) {
+  const session = await getCurrentSession();
+  const response = await fetch(mediaApiUrl("/v1/media/uploads"), {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      "Content-Type": "application/octet-stream",
+      "Idempotency-Key": idempotencyKey,
+      "X-Media-Kind": "video",
+    },
+    body: file,
+  });
+  const asset = await parseMediaResponse(response);
+  if (
+    asset.kind !== "video" ||
+    !["draft-videos", "published-videos"].includes(asset.bucket) ||
+    asset.sizeBytes > videoMaxBytes ||
+    !allowedVideoTypes.has(asset.mimeType)
+  ) {
+    throw new Error("The media service returned an invalid video asset.");
+  }
+  return asset;
+}
+
 export async function publishEpisodeAudio(assetId) {
   const session = await getCurrentSession();
   const response = await fetch(
@@ -61,6 +104,27 @@ export async function publishEpisodeAudio(assetId) {
     !allowedAudioTypes.has(asset.mimeType)
   ) {
     throw new Error("The media service did not publish the audio file.");
+  }
+  return asset;
+}
+
+export async function publishEpisodeVideo(assetId) {
+  const session = await getCurrentSession();
+  const response = await fetch(
+    mediaApiUrl(`/v1/media/${encodeURIComponent(assetId)}/publish`),
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    },
+  );
+  const asset = await parseMediaResponse(response);
+  if (
+    asset.kind !== "video" ||
+    asset.status !== "published" ||
+    asset.bucket !== "published-videos" ||
+    !allowedVideoTypes.has(asset.mimeType)
+  ) {
+    throw new Error("The media service did not publish the video.");
   }
   return asset;
 }
@@ -123,4 +187,19 @@ async function parseMediaResponse(response) {
     throw new Error("The media service returned an invalid asset response.");
   }
   return body;
+}
+
+export function getEpisodeVideoUrl(asset) {
+  if (
+    asset?.status !== "published" ||
+    asset.bucket !== "published-videos" ||
+    asset.kind !== "video" ||
+    !asset.path
+  ) {
+    return null;
+  }
+
+  return getSupabaseClient().storage
+    .from("published-videos")
+    .getPublicUrl(asset.path).data?.publicUrl ?? null;
 }

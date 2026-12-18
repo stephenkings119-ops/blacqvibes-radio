@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAdminAuth } from "./adminAuthContext";
 import {
   createNewsArticle,
+  deleteNewsArticle,
   listNewsArticles,
   listNewsCategories,
   newsArticleSlugExists,
@@ -89,6 +90,24 @@ export default function NewsManagementPage() {
     } finally { setBusyId(""); }
   }
 
+  async function deleteArticle(article) {
+    if (!can("manage")) return;
+    if (
+      !window.confirm(
+        `Permanently delete “${article.title}”? This removes the article and its featured image. This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setBusyId(article.id); setActionError(""); setNotice("");
+    try {
+      await deleteNewsArticle(article.id);
+      setNotice(`“${article.title}” was permanently deleted.`); refresh();
+    } catch (deleteError) {
+      setActionError(errorMessage(deleteError, "Could not delete article."));
+    } finally { setBusyId(""); }
+  }
+
   async function publishImage(article) {
     if (!article.imageAssetId || !can("publish", "media")) return;
     setBusyId(article.id); setActionError(""); setNotice("");
@@ -136,6 +155,7 @@ export default function NewsManagementPage() {
               {article.status === "published" && can("publish") && <button className="content-secondary" disabled={busyId === article.id} onClick={() => changeStatus(article, "draft")} type="button">Unpublish</button>}
               {article.status !== "archived" && can("archive") && <button className="content-secondary" disabled={busyId === article.id} onClick={() => changeStatus(article, "archived")} type="button">Archive</button>}
               {article.status === "archived" && can("archive") && <button className="content-secondary" disabled={busyId === article.id} onClick={() => changeStatus(article, "draft")} type="button">Restore</button>}
+              {can("manage") && <button className="content-secondary content-secondary--delete" disabled={busyId === article.id} onClick={() => deleteArticle(article)} type="button">Delete permanently</button>}
             </div>
           </div>
         </article>)}</div>

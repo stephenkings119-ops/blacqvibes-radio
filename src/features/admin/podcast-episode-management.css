@@ -62,7 +62,26 @@
 .episode-refresh:hover:not(:disabled),
 .episode-secondary:hover:not(:disabled) { border-color: #d01836; color: #fff; }
 .episode-refresh:disabled,
-.episode-secondary:disabled { cursor: wait; opacity: 0.55; }
+.episode-secondary:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.episode-secondary--delete {
+  border-color: #c8102e;
+  color: #c8102e;
+}
+
+.episode-secondary--delete:hover:not(:disabled) {
+  background: #c8102e;
+  color: #ffffff;
+  border-color: #e01638;
+}
+
+.episode-secondary--delete:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
 .episode-success { border-color: rgb(103 196 136 / 45%); background: rgb(32 105 60 / 14%); color: #b7edc9; }
 .episode-state { display: grid; min-height: 11rem; align-content: center; gap: 0.55rem; }
 .episode-state h2 { margin: 0; font-family: var(--font-display); font-size: 1.65rem; font-weight: 400; }

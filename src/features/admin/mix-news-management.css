@@ -65,6 +65,22 @@
 
 .content-secondary:hover:not(:disabled) { border-color: #d01836; color: #fff; }
 .content-secondary:disabled { cursor: wait; opacity: 0.5; }
+
+.content-secondary--delete {
+  border-color: #c8102e;
+  color: #c8102e;
+}
+
+.content-secondary--delete:hover:not(:disabled) {
+  background: #c8102e;
+  color: #ffffff;
+  border-color: #e01638;
+}
+
+.content-secondary--delete:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
 .content-success { border-color: rgb(103 196 136 / 45%); background: rgb(32 105 60 / 14%); color: #b7edc9; }
 .content-note { margin: -0.45rem 0 0; color: #888; font-size: 0.67rem; line-height: 1.5; }
 .content-state { display: grid; min-height: 12rem; align-content: center; gap: 0.5rem; }

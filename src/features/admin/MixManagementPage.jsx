@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAdminAuth } from "./adminAuthContext";
 import {
   createMix,
+  deleteMix,
   listMixGenres,
   listMixes,
   mixSlugExists,
@@ -98,6 +99,25 @@ export default function MixManagementPage() {
     } finally { setBusyId(""); }
   }
 
+  async function deleteMixAction(mix) {
+    if (!can("manage")) return;
+    if (
+      !window.confirm(
+        `Permanently delete “${mix.title}”? This removes the mix and its associated artwork/audio. This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setBusyId(mix.id); setActionError(""); setNotice("");
+    try {
+      await deleteMix(mix.id);
+      setNotice(`“${mix.title}” was permanently deleted.`);
+      refresh();
+    } catch (deleteError) {
+      setActionError(errorMessage(deleteError, "Could not delete mix."));
+    } finally { setBusyId(""); }
+  }
+
   async function publishAsset(mix, type) {
     const assetId = type === "audio" ? mix.audioAssetId : mix.artworkAssetId;
     if (!assetId || !can("publish", "media")) return;
@@ -152,6 +172,7 @@ export default function MixManagementPage() {
               {mix.status === "published" && can("publish") && <button className="content-secondary" disabled={busyId === mix.id} onClick={() => changeStatus(mix, "draft")} type="button">Unpublish</button>}
               {mix.status !== "archived" && can("archive") && <button className="content-secondary" disabled={busyId === mix.id} onClick={() => changeStatus(mix, "archived")} type="button">Archive</button>}
               {mix.status === "archived" && can("archive") && <button className="content-secondary" disabled={busyId === mix.id} onClick={() => changeStatus(mix, "draft")} type="button">Restore</button>}
+              {can("manage") && <button className="content-secondary content-secondary--delete" disabled={busyId === mix.id} onClick={() => deleteMixAction(mix)} type="button">Delete permanently</button>}
             </div>
           </div>
         </article>)}</div>

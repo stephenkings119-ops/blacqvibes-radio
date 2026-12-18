@@ -6,9 +6,9 @@
 .settings-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
 .settings-form__wide { grid-column: 1 / -1; }
 .settings-form .admin-field { display: grid; gap: 0.35rem; color: #aaa; font-size: 0.68rem; }
-.settings-form .admin-field input, .settings-form .admin-field textarea { width: 100%; min-height: 2.65rem; border: 1px solid rgb(255 255 255 / 15%); border-radius: 0.12rem; background: #090909; padding: 0.6rem 0.72rem; color: #f7f7f7; font: inherit; font-size: 0.76rem; }
+.settings-form .admin-field input, .settings-form .admin-field textarea, .settings-form .admin-field select { width: 100%; min-height: 2.65rem; border: 1px solid rgb(255 255 255 / 15%); border-radius: 0.12rem; background: #090909; padding: 0.6rem 0.72rem; color: #f7f7f7; font: inherit; font-size: 0.76rem; }
 .settings-form .admin-field textarea { min-height: 6rem; resize: vertical; }
-.settings-form .admin-field input:focus, .settings-form .admin-field textarea:focus { border-color: #d01836; outline: 2px solid rgb(208 24 54 / 25%); outline-offset: 1px; }
+.settings-form .admin-field input:focus, .settings-form .admin-field textarea:focus, .settings-form .admin-field select:focus { border-color: #d01836; outline: 2px solid rgb(208 24 54 / 25%); outline-offset: 1px; }
 .settings-form__actions { display: flex; justify-content: flex-end; border-top: 1px solid rgb(255 255 255 / 10%); padding-top: 0.75rem; }
 .settings-form--radio { grid-template-columns: minmax(0, 1fr); }
 .settings-form--radio .content-note { margin-top: -0.35rem; }
@@ -18,3 +18,23 @@
   .settings-form__wide { grid-column: auto; }
 }
 .settings-unsaved { border: 1px solid rgb(230 170 60 / 45%); background: rgb(230 170 60 / 9%); color: #f0c878; padding: .7rem .9rem; }
+.social-accounts-section h3 { margin: 0 0 .35rem; font-family: var(--font-display); font-size: 1.1rem; font-weight: 400; }
+.social-accounts-manager { display: grid; gap: .9rem; margin-top: .8rem; }
+.social-accounts-manager__list { display: grid; gap: .5rem; }
+.social-account-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; border: 1px solid rgb(255 255 255 / 12%); background: #090909; padding: .65rem .8rem; }
+.social-account-row__main { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .7rem; min-width: 0; }
+.social-account-row__platform { color: #fff; font-size: .68rem; font-weight: 800; letter-spacing: .08em; }
+.social-account-row__label { color: #d4d4d4; font-size: .72rem; font-weight: 700; }
+.social-account-row__href { color: #999; font-size: .68rem; overflow-wrap: anywhere; }
+.social-account-row__status { border: 1px solid rgb(74 222 128 / 45%); color: #86efac; padding: .1rem .45rem; font-size: .6rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.social-account-row__status.is-inactive { border-color: rgb(255 255 255 / 20%); color: #a3a3a3; }
+.social-account-row__actions { display: flex; flex-wrap: wrap; gap: .3rem .8rem; }
+.social-account-row__actions .admin-text-button:disabled { opacity: .35; cursor: not-allowed; }
+.social-account-row__delete { color: #f0a3ad; }
+.social-accounts-manager__warning { border: 1px solid rgb(230 170 60 / 45%); background: rgb(230 170 60 / 9%); color: #f0c878 !important; padding: .55rem .7rem; }
+.social-account-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; border-top: 1px solid rgb(255 255 255 / 10%); padding-top: .9rem; }
+.social-account-form .admin-field { display: grid; gap: .35rem; color: #aaa; font-size: .68rem; }
+.social-account-form__active { display: flex; align-items: center; gap: .5rem; color: #d4d4d4; font-size: .72rem; }
+.social-account-form__active input { width: 1rem; height: 1rem; accent-color: #c8102e; }
+.social-account-form__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .8rem; }
+@media (max-width: 42rem) { .social-account-form { grid-template-columns: 1fr; } }

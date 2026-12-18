@@ -179,3 +179,32 @@ function mapPresenterRecord(row) {
     shows,
   };
 }
+
+export async function deletePresenter(presenterId) {
+  const supabase = getSupabaseClient();
+
+  const { data: presenter, error: fetchError } = await supabase
+    .from("presenters")
+    .select("artwork_asset_id")
+    .eq("id", presenterId)
+    .maybeSingle();
+
+  if (fetchError) throw fetchError;
+  if (!presenter) throw new Error("Presenter not found.");
+
+  const { error } = await supabase
+    .from("presenters")
+    .delete()
+    .eq("id", presenterId);
+
+  if (error) throw error;
+
+  if (presenter.artwork_asset_id) {
+    await supabase
+      .from("media_assets")
+      .delete()
+      .eq("id", presenter.artwork_asset_id);
+  }
+
+  return { deletedId: presenterId };
+}

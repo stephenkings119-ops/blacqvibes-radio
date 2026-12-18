@@ -134,3 +134,28 @@ function mapMixRecord(row) {
     updatedAt: row.updated_at,
   };
 }
+
+export async function deleteMix(mixId) {
+  const supabase = getSupabaseClient();
+
+  const { data: mix, error: fetchError } = await supabase
+    .from("mixes")
+    .select("artwork_asset_id,audio_asset_id")
+    .eq("id", mixId)
+    .maybeSingle();
+
+  if (fetchError) throw fetchError;
+  if (!mix) throw new Error("Mix not found.");
+
+  const { error } = await supabase.from("mixes").delete().eq("id", mixId);
+
+  if (error) throw error;
+
+  const assetIds = [mix.artwork_asset_id, mix.audio_asset_id].filter(Boolean);
+
+  if (assetIds.length > 0) {
+    await supabase.from("media_assets").delete().in("id", assetIds);
+  }
+
+  return { deletedId: mixId };
+}

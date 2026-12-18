@@ -54,6 +54,9 @@ function FeaturedEpisode({ episode }) {
         <p>{episode.description || "Episode description coming soon."}</p>
         <EpisodeMetadata episode={episode} />
         <div className="podcast-feature__actions">
+          {episode.hasVideo && (
+            <span className="episode-card__video-badge">VIDEO</span>
+          )}
           <EpisodePlayButton episode={episode} />
           <Button to={`/podcasts/${episode.slug}`} variant="secondary">
             EPISODE DETAILS <span aria-hidden="true">↗</span>
@@ -84,6 +87,9 @@ function EpisodeCard({ episode }) {
         <p>{episode.description || "Episode description coming soon."}</p>
         <EpisodeMetadata episode={episode} />
         <div className="episode-card__actions">
+          {episode.hasVideo && (
+            <span className="episode-card__video-badge">VIDEO</span>
+          )}
           <EpisodePlayButton episode={episode} />
           <Link className="episode-card__details" to={`/podcasts/${episode.slug}`}>
             DETAILS <span aria-hidden="true">↗</span>

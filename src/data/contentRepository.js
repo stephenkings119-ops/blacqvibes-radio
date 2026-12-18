@@ -33,7 +33,8 @@ const PODCAST_EPISODE_COLUMNS = `
     artwork:media_assets!podcasts_artwork_asset_id_fkey(${MEDIA_ASSET_COLUMNS})
   ),
   artwork:media_assets!podcast_episodes_artwork_asset_id_fkey(${MEDIA_ASSET_COLUMNS}),
-  audio:media_assets!podcast_episodes_audio_asset_id_fkey(${MEDIA_ASSET_COLUMNS})
+  audio:media_assets!podcast_episodes_audio_asset_id_fkey(${MEDIA_ASSET_COLUMNS}),
+  video:media_assets!podcast_episodes_video_asset_id_fkey(${MEDIA_ASSET_COLUMNS})
 `;
 const MIX_COLUMNS = `
   id,title,slug,dj_name,description,genre,released_at,duration_seconds,
@@ -393,6 +394,7 @@ function mapPodcastEpisode(row) {
   const podcastArtwork = getPublicMediaUrl(row.podcast?.artwork, "image");
   const artworkUrl = episodeArtwork || podcastArtwork;
   const artwork = episodeArtwork ? row.artwork : row.podcast?.artwork;
+  const videoUrl = getPublicMediaUrl(row.video, "video");
 
   return {
     id: row.id,
@@ -406,6 +408,8 @@ function mapPodcastEpisode(row) {
     artworkUrl,
     artworkAlt: artworkUrl ? artwork?.alt_text : null,
     audioUrl: getPublicMediaUrl(row.audio, "audio"),
+    videoUrl,
+    hasVideo: Boolean(videoUrl),
   };
 }
 
@@ -532,6 +536,7 @@ function getPublicMediaUrl(asset, expectedKind) {
   const bucketByKind = {
     image: "published-images",
     audio: "published-audio",
+    video: "published-videos",
   };
   if (
     !asset ||

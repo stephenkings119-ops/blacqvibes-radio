@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mapPublicSiteSettings } from "../../data/siteSettingsMapping.js";
+import { mapPublicSiteSettings, normalizeSocialLinksForEditor, sanitizeSocialLinks } from "../../data/siteSettingsMapping.js";
 import { loadSettings, saveRadioSettings, saveWebsiteSettings } from "./settingsManagementRepository.js";
-import { isActiveMasterAdmin, validateRadioStreamUrl, validateWebsiteSettings } from "./settingsValidation.js";
+import { findDuplicateSocialUrls, isActiveMasterAdmin, validateRadioStreamUrl, validateSocialAccounts, validateWebsiteSettings } from "./settingsValidation.js";
 
 function mockClient({ records = {}, upsertError = null } = {}) {
   const calls = [];
@@ -99,8 +99,8 @@ test("website persistence writes only existing columns and preserves unknown soc
     whatsapp_phone: "+254700000000",
     whatsapp_url: "https://wa.me/254700000000",
     social_links: [
-      { label: "INSTAGRAM", href: "https://instagram.com/blacqvibes" },
-      { label: "TIKTOK", href: "https://tiktok.com/@blacqvibes" },
+      { platform: "instagram", label: "INSTAGRAM", href: "https://instagram.com/blacqvibes", isActive: true, displayOrder: 0 },
+      { platform: "tiktok", label: "TIKTOK", href: "https://tiktok.com/@blacqvibes", isActive: true, displayOrder: 1 },
     ],
   });
   assert.equal(client.calls[0].options.onConflict, "singleton");
@@ -113,4 +113,75 @@ test("invalid settings are rejected before persistence and stream clearing saves
   assert.equal(client.calls.length, 0);
   await saveRadioSettings("", { client });
   assert.deepEqual(client.calls[0].payload, { singleton: true, stream_url: null });
+});
+
+test("public social links are active-only, ordered, platform-inferred and unsafe entries are dropped", () => {
+  const publicLinks = sanitizeSocialLinks([
+    { label: "YouTube", href: "https://youtube.com/@blacqvibes_radio", displayOrder: 2 },
+    { label: "Instagram", href: "https://www.instagram.com/blacqvibes_radio" },
+    { platform: "x", label: "BlacqVibes on X", href: "https://x.com/blacqvibes", isActive: false, displayOrder: 1 },
+    { label: "Unsafe", href: "javascript:alert(1)" },
+    { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61594540905070", displayOrder: 1 },
+  ]);
+  assert.deepEqual(publicLinks, [
+    { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/blacqvibes_radio" },
+    { platform: "facebook", label: "Facebook", href: "https://www.facebook.com/profile.php?id=61594540905070" },
+    { platform: "youtube", label: "YouTube", href: "https://youtube.com/@blacqvibes_radio" },
+  ]);
+  assert.deepEqual(normalizeSocialLinksForEditor([
+    { label: "SoundCloud", href: "https://soundcloud.com/blacqvibes", isActive: false },
+    { label: "Spotify", href: "https://open.spotify.com/artist/example" },
+  ]).map((link) => link.platform), ["soundcloud", "spotify"]);
+});
+
+test("social account validation requires platform and display name and allows HTTPS only", () => {
+  assert.deepEqual(validateSocialAccounts([
+    { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/blacqvibes_radio/" },
+  ]), {});
+  const errors = validateSocialAccounts([
+    { platform: "", label: "", href: "" },
+    { platform: "custom", label: "Bad scheme", href: "javascript:alert(1)" },
+    { platform: "custom", label: "Data scheme", href: "data:text/html,hello" },
+    { platform: "custom", label: "Plain HTTP", href: "http://example.com/profile" },
+    { platform: "custom", label: "Credentials", href: "https://user:pass@example.com/profile" },
+    { platform: "custom", label: "Malformed", href: "not a url" },
+  ]);
+  assert.match(errors["socialAccounts.0.platform"], /platform/);
+  assert.match(errors["socialAccounts.0.label"], /display name/);
+  assert.match(errors["socialAccounts.1.href"], /HTTPS/);
+  assert.match(errors["socialAccounts.2.href"], /HTTPS/);
+  assert.match(errors["socialAccounts.3.href"], /HTTPS/);
+  assert.match(errors["socialAccounts.4.href"], /HTTPS/);
+  assert.match(errors["socialAccounts.5.href"], /HTTPS/);
+  assert.deepEqual(validateWebsiteSettings({
+    socialAccounts: [{ platform: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@blacqvibes" }],
+  }), {});
+});
+
+test("duplicate social URLs warn without failing validation", () => {
+  const accounts = [
+    { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/blacqvibes_radio/" },
+    { platform: "custom", label: "Mirror", href: "https://www.instagram.com/blacqvibes_radio/" },
+  ];
+  assert.deepEqual(validateSocialAccounts(accounts), {});
+  assert.equal(findDuplicateSocialUrls(accounts).length, 1);
+  assert.match(findDuplicateSocialUrls(accounts)[0], /Duplicate/);
+});
+
+test("saving social accounts preserves order and inactive state through the existing website_settings column", async () => {
+  const client = mockClient();
+  await saveWebsiteSettings({
+    station_description: "BlacqVibes Radio",
+    contact_email: "hello@example.com",
+    whatsapp_phone: "+254700000000",
+    whatsapp_url: "https://wa.me/254700000000",
+    socialAccounts: [
+      { platform: "youtube", label: "YouTube", href: "https://youtube.com/@blacqvibes_radio", isActive: true, displayOrder: 9 },
+      { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/blacqvibes_radio/", isActive: false, displayOrder: 3 },
+    ],
+  }, [], { client });
+  assert.deepEqual(client.calls[0].payload.social_links, [
+    { platform: "youtube", label: "YouTube", href: "https://youtube.com/@blacqvibes_radio", isActive: true, displayOrder: 0 },
+    { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/blacqvibes_radio/", isActive: false, displayOrder: 1 },
+  ]);
 });

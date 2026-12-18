@@ -10,10 +10,12 @@ function FloatingRadioPlayer() {
     hasPlayableMedia,
     isConnecting,
     isMediaPlaying,
+    isMuted,
     mediaType,
     nowPlaying,
     setVolume,
     status: currentStatus,
+    toggleMute,
     toggleMediaPlayback,
     volume,
   } = useRadioPlayer();
@@ -86,21 +88,27 @@ function FloatingRadioPlayer() {
 
       <button
         aria-label={
-          isMediaPlaying ? `Pause ${mediaLabel}` : `Play ${mediaLabel}`
+          isMuted
+            ? `Unmute ${mediaLabel}`
+            : isMediaPlaying
+              ? `Mute ${mediaLabel}`
+              : `Play ${mediaLabel}`
         }
         className="radio-player__play"
         disabled={!hasPlayableMedia || isConnecting}
-        onClick={toggleMediaPlayback}
+        onClick={isMediaPlaying ? toggleMute : toggleMediaPlayback}
         title={
           hasPlayableMedia
-            ? isMediaPlaying
-              ? `Pause ${mediaLabel}`
-              : `Play ${mediaLabel}`
+            ? isMuted
+              ? `Unmute ${mediaLabel}`
+              : isMediaPlaying
+                ? `Mute ${mediaLabel}`
+                : `Play ${mediaLabel}`
             : "No audio source is available"
         }
         type="button"
       >
-        <span aria-hidden="true">{isMediaPlaying ? "Ⅱ" : "▶"}</span>
+        <span aria-hidden="true">{isMuted ? "🔇" : isMediaPlaying ? "🔊" : "▶"}</span>
       </button>
 
       <button

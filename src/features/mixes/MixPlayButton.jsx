@@ -2,8 +2,14 @@ import { useRadioPlayer } from "../live/useRadioPlayer";
 import { getContentAudioUrl } from "../../utils/contentFormatters";
 
 function MixPlayButton({ mix }) {
-  const { activeMedia, isConnecting, isMediaPlaying, playMedia } =
-    useRadioPlayer();
+  const {
+    activeMedia,
+    isConnecting,
+    isMediaPlaying,
+    isMuted,
+    playMedia,
+    toggleMute,
+  } = useRadioPlayer();
   const audioUrl = getContentAudioUrl(mix);
   const isCurrentMix = activeMedia?.type === "mix" && activeMedia.id === mix.slug;
   const isPlayingCurrentMix = isCurrentMix && isMediaPlaying;
@@ -24,30 +30,36 @@ function MixPlayButton({ mix }) {
 
   const label = !audioUrl
     ? "AUDIO UNAVAILABLE"
-    : isPlayingCurrentMix
-      ? "PAUSE MIX"
-      : isCurrentMix
-        ? "RESUME MIX"
-        : "PLAY MIX";
+    : isMuted
+      ? "UNMUTE MIX"
+      : isPlayingCurrentMix
+        ? "MUTE MIX"
+        : isCurrentMix
+          ? "RESUME MIX"
+          : "PLAY MIX";
 
   return (
     <button
       aria-label={
         !audioUrl
           ? `Audio unavailable for ${mix.title}`
-          : isPlayingCurrentMix
-            ? `Pause ${mix.title}`
-            : isCurrentMix
-              ? `Resume ${mix.title}`
-              : `Play ${mix.title}`
+          : isMuted
+            ? `Unmute ${mix.title}`
+            : isPlayingCurrentMix
+              ? `Mute ${mix.title}`
+              : isCurrentMix
+                ? `Resume ${mix.title}`
+                : `Play ${mix.title}`
       }
       className="mix-play-button"
       disabled={disabled}
-      onClick={handlePlay}
+      onClick={isPlayingCurrentMix ? toggleMute : handlePlay}
       title={!audioUrl ? "No audio source has been provided" : undefined}
       type="button"
     >
-      <span aria-hidden="true">{isPlayingCurrentMix ? "Ⅱ" : "▶"}</span>
+      <span aria-hidden="true">
+        {isMuted ? "🔇" : isPlayingCurrentMix ? "🔊" : "▶"}
+      </span>
       {label}
     </button>
   );

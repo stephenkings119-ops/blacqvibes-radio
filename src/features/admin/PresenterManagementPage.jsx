@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAdminAuth } from "./adminAuthContext";
 import {
   createPresenter,
+  deletePresenter,
   getPresenterShowChoices,
   listPresenters,
   presenterSlugExists,
@@ -34,6 +35,7 @@ export default function PresenterManagementPage() {
   const canEdit = hasPermission("presenters", "edit");
   const canPublish = hasPermission("presenters", "publish");
   const canArchive = hasPermission("presenters", "archive");
+  const canDelete = hasPermission("manage", "presenters");
   const canUploadPortrait = hasPermission("media", "create");
   const canPublishPortrait = hasPermission("media", "publish");
   const canAssignShows = hasPermission("shows", "edit");
@@ -133,6 +135,31 @@ export default function PresenterManagementPage() {
     } catch (statusError) {
       setActionError(
         getErrorMessage(statusError, "Could not update presenter status."),
+      );
+    } finally {
+      setBusyPresenterId("");
+    }
+  }
+
+  async function handleDeletePresenter(presenter) {
+    if (!canDelete) return;
+    if (
+      !window.confirm(
+        `Permanently delete “${presenter.name}”? This removes the presenter and its portrait. Associated shows remain unchanged. This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setBusyPresenterId(presenter.id);
+    setActionError("");
+    setNotice("");
+    try {
+      await deletePresenter(presenter.id);
+      setNotice(`“${presenter.name}” was permanently deleted.`);
+      refresh();
+    } catch (deleteError) {
+      setActionError(
+        getErrorMessage(deleteError, "Could not delete presenter."),
       );
     } finally {
       setBusyPresenterId("");
@@ -299,12 +326,14 @@ export default function PresenterManagementPage() {
                 busy={busyPresenterId === presenter.id}
                 canArchive={canArchive}
                 canAssignShows={canAssignShows}
+                canDelete={canDelete}
                 canEdit={canEdit}
                 canPublish={canPublish}
                 canPublishPortrait={canPublishPortrait}
                 key={presenter.id}
                 onArtworkPublish={() => void handlePortraitPublish(presenter)}
                 onAssignments={() => setAssignmentEditor({ presenter })}
+                onDelete={() => void handleDeletePresenter(presenter)}
                 onEdit={() => {
                   setNotice("");
                   setEditor({ presenter });
@@ -376,11 +405,13 @@ function PresenterCard({
   busy,
   canArchive,
   canAssignShows,
+  canDelete,
   canEdit,
   canPublish,
   canPublishPortrait,
   onArtworkPublish,
   onAssignments,
+  onDelete,
   onEdit,
   onStatusChange,
   presenter,
@@ -496,6 +527,16 @@ function PresenterCard({
               type="button"
             >
               Archive
+            </button>
+          )}
+          {canDelete && (
+            <button
+              className="presenter-management__secondary-action presenter-management__delete"
+              disabled={busy}
+              onClick={() => onDelete(presenter)}
+              type="button"
+            >
+              Delete permanently
             </button>
           )}
         </div>

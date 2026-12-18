@@ -15,7 +15,7 @@ const playbackStatus = {
   ready: { label: "READY TO LISTEN", badge: "ready" },
   connecting: { label: "CONNECTING", badge: "connecting" },
   playing: { label: "LISTENING LIVE", badge: "live" },
-  paused: { label: "PAUSED", badge: "paused" },
+  muted: { label: "MUTED", badge: "muted" },
   offline: { label: "STREAM OFFLINE", badge: "error" },
   error: { label: "PLAYBACK ERROR", badge: "error" },
 };
@@ -44,6 +44,7 @@ export function RadioPlayerProvider({ children }) {
     RADIO_STREAM_URL ? "ready" : "unavailable"
   );
   const [volume, setVolume] = useState(0.75);
+  const [isMuted, setIsMuted] = useState(false);
   const [nowPlaying, setNowPlaying] = useState(null);
   const [radioMetadata, setRadioMetadata] = useState(null);
   const scheduleShowsRef = useRef([]);
@@ -63,6 +64,22 @@ export function RadioPlayerProvider({ children }) {
       audioRef.current.volume = volume;
     }
   }, [volume]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = isMuted;
+  }, [isMuted]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const onVolumeChange = () => {
+      if (audio.muted !== isMuted) setIsMuted(audio.muted);
+    };
+    audio.addEventListener("volumechange", onVolumeChange);
+    return () => audio.removeEventListener("volumechange", onVolumeChange);
+  }, [isMuted]);
 
   useEffect(() => {
     let cancelled = false;
@@ -162,7 +179,12 @@ export function RadioPlayerProvider({ children }) {
       activeMedia?.type === media.type &&
       activeMedia?.id === media.id
     ) {
-      audio.pause();
+      // Same media is already playing: mute/unmute instead of pausing.
+      // The stream must never stop; muting only silences the listener.
+      setIsMuted((prev) => {
+        audio.muted = !prev;
+        return !prev;
+      });
       return;
     }
 
@@ -205,7 +227,15 @@ export function RadioPlayerProvider({ children }) {
 
   async function togglePlayback() {
     if (!radioStreamUrl) return;
-
+    if (isMediaPlaying) {
+      // Muting instead of pausing: the stream keeps playing silently.
+      setIsMuted((prev) => {
+        const audio = audioRef.current;
+        if (audio) audio.muted = !prev;
+        return !prev;
+      });
+      return;
+    }
     await playMedia({
       id: "blacqvibes-live",
       type: "radio",
@@ -218,7 +248,11 @@ export function RadioPlayerProvider({ children }) {
     if (!audio || isConnecting) return;
 
     if (isMediaPlaying) {
-      audio.pause();
+      // Muting instead of pausing: the stream keeps playing silently.
+      setIsMuted((prev) => {
+        audio.muted = !prev;
+        return !prev;
+      });
       return;
     }
 
@@ -227,12 +261,14 @@ export function RadioPlayerProvider({ children }) {
     }
   }
 
-  function handlePause() {
-    setPlaybackState((state) =>
-      ["connecting", "error", "offline", "unavailable"].includes(state)
-        ? state
-        : "paused"
-    );
+  function handleMute() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    // Muting never pauses the stream: it only silences the listener's output.
+    setIsMuted((prev) => {
+      audio.muted = !prev;
+      return !prev;
+    });
   }
 
   return (
@@ -244,6 +280,7 @@ export function RadioPlayerProvider({ children }) {
         hasStream: Boolean(radioStreamUrl),
         isConnecting,
         isMediaPlaying,
+        isMuted,
         isPlaying,
         mediaType: activeMedia?.type || "radio",
         nowPlaying,
@@ -254,6 +291,7 @@ export function RadioPlayerProvider({ children }) {
         setVolume,
         status,
         toggleMediaPlayback,
+        toggleMute: () => handleMute(),
         togglePlayback,
         volume,
       }}
@@ -268,7 +306,7 @@ export function RadioPlayerProvider({ children }) {
           )
         }
         onError={() => setPlaybackState("offline")}
-        onPause={handlePause}
+        onMute={handleMute}
         onPlaying={() => setPlaybackState("playing")}
         onWaiting={() => setPlaybackState("connecting")}
         preload="none"

@@ -6,7 +6,9 @@ function EpisodePlayButton({ episode }) {
     activeMedia,
     isConnecting,
     isMediaPlaying,
+    isMuted,
     playMedia,
+    toggleMute,
   } = useRadioPlayer();
   const audioUrl = getContentAudioUrl(episode);
   const isCurrentEpisode =
@@ -29,31 +31,35 @@ function EpisodePlayButton({ episode }) {
 
   const label = !audioUrl
     ? "AUDIO UNAVAILABLE"
-    : isPlayingCurrentEpisode
-      ? "PAUSE EPISODE"
-      : isCurrentEpisode
-        ? "RESUME EPISODE"
-        : "PLAY EPISODE";
+    : isMuted
+      ? "UNMUTE EPISODE"
+      : isPlayingCurrentEpisode
+        ? "MUTE EPISODE"
+        : isCurrentEpisode
+          ? "RESUME EPISODE"
+          : "PLAY EPISODE";
 
   return (
     <button
       aria-label={
         !audioUrl
           ? `Audio unavailable for ${episode.title}`
-          : isPlayingCurrentEpisode
-            ? `Pause ${episode.title}`
-            : isCurrentEpisode
-              ? `Resume ${episode.title}`
-              : `Play ${episode.title}`
+          : isMuted
+            ? `Unmute ${episode.title}`
+            : isPlayingCurrentEpisode
+              ? `Mute ${episode.title}`
+              : isCurrentEpisode
+                ? `Resume ${episode.title}`
+                : `Play ${episode.title}`
       }
       className="episode-play-button"
       disabled={disabled}
-      onClick={handlePlay}
+      onClick={isPlayingCurrentEpisode ? toggleMute : handlePlay}
       title={!audioUrl ? "No audio source has been provided" : undefined}
       type="button"
     >
       <span aria-hidden="true">
-        {isPlayingCurrentEpisode ? "Ⅱ" : "▶"}
+        {isMuted ? "🔇" : isPlayingCurrentEpisode ? "🔊" : "▶"}
       </span>
       {label}
     </button>

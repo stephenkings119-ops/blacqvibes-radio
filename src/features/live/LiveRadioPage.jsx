@@ -23,9 +23,11 @@ function LiveRadioPage() {
     hasPlayableMedia,
     isConnecting,
     isPlaying,
+    isMuted,
     nowPlaying,
     setVolume,
     status,
+    toggleMute,
     togglePlayback,
     volume,
   } = useRadioPlayer();
@@ -94,15 +96,25 @@ function LiveRadioPage() {
 
             <div className="live-radio__controls">
               <button
-                aria-label={isPlaying ? "Pause radio" : "Play radio"}
+                aria-label={
+                  isMuted
+                    ? "Unmute radio"
+                    : isPlaying
+                      ? "Mute radio"
+                      : "Play radio"
+                }
                 className="live-radio__play"
                 disabled={!hasStream || isConnecting}
-                onClick={togglePlayback}
+                onClick={isPlaying ? toggleMute : togglePlayback}
                 title={!hasStream ? "Radio stream is not configured" : undefined}
                 type="button"
               >
-                <span aria-hidden="true">{isPlaying ? "Ⅱ" : "▶"}</span>
-                <span>{isPlaying ? "PAUSE RADIO" : "PLAY RADIO"}</span>
+                <span aria-hidden="true">
+                  {isMuted ? "🔇" : isPlaying ? "🔊" : "▶"}
+                </span>
+                <span>
+                  {isMuted ? "UNMUTE" : isPlaying ? "MUTE" : "PLAY RADIO"}
+                </span>
               </button>
 
               <label className="live-radio__volume">

@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
 import Button from "../../components/ui/Button";
 import Container from "../../components/ui/Container";
 import { ContentError, ContentLoading } from "../../components/ui/ContentState";
@@ -15,6 +16,7 @@ import "./podcasts-page.css";
 
 function PodcastEpisodePage() {
   const { episodeSlug } = useParams();
+  const [watchMode, setWatchMode] = useState(false);
   const { data: episode, error, isLoading, retry } =
     useContentQuery(getPodcastEpisodeBySlug, episodeSlug);
 
@@ -52,6 +54,24 @@ function PodcastEpisodePage() {
       </div>
     );
   }
+
+  const videoPlayback = episode.videoUrl ? (
+    <div className="podcast-detail__video-playback">
+      <video
+        className="podcast-detail__video"
+        controls
+        poster={episode.artworkUrl || undefined}
+        src={episode.videoUrl}
+      />
+      <p className="podcast-detail__video-note">
+        Watch the full episode video.
+      </p>
+    </div>
+  ) : null;
+
+  const audioPlayback = (
+    <EpisodePlayButton episode={episode} />
+  );
 
   return (
     <div className="podcasts-page">
@@ -92,7 +112,28 @@ function PodcastEpisodePage() {
                 </span>
               )}
               <div className="podcast-detail__actions">
-                <EpisodePlayButton episode={episode} />
+                {episode.hasVideo && (
+                  <div className="playback-mode-toggle">
+                    <button
+                      aria-pressed={watchMode}
+                      className={`playback-mode__button${watchMode ? " playback-mode__button--active" : ""}`}
+                      onClick={() => setWatchMode(true)}
+                      type="button"
+                    >
+                      WATCH VIDEO
+                    </button>
+                    <button
+                      aria-pressed={!watchMode}
+                      className={`playback-mode__button${!watchMode ? " playback-mode__button--active" : ""}`}
+                      onClick={() => setWatchMode(false)}
+                      type="button"
+                    >
+                      LISTEN AUDIO
+                    </button>
+                  </div>
+                )}
+                {!episode.hasVideo && audioPlayback}
+                {episode.hasVideo && watchMode ? videoPlayback : audioPlayback}
                 <Button to="/podcasts" variant="secondary">
                   ALL EPISODES
                 </Button>

@@ -2,7 +2,7 @@ import { getSupabaseClient } from "../../lib/supabaseClient";
 
 const EPISODE_COLUMNS = `
   id,podcast_id,title,slug,description,category,episode_number,published_at,
-  duration_seconds,artwork_asset_id,audio_asset_id,status,featured_rank,
+  duration_seconds,artwork_asset_id,audio_asset_id,video_asset_id,status,featured_rank,
   archived_at,created_at,updated_at,
   podcast:podcasts!podcast_episodes_podcast_id_fkey(
     id,title,status,published_at,archived_at,
@@ -12,6 +12,9 @@ const EPISODE_COLUMNS = `
     id,bucket_id,object_path,media_kind,mime_type,size_bytes,alt_text,status
   ),
   audio:media_assets!podcast_episodes_audio_asset_id_fkey(
+    id,bucket_id,object_path,media_kind,mime_type,size_bytes,status
+  ),
+  video:media_assets!podcast_episodes_video_asset_id_fkey(
     id,bucket_id,object_path,media_kind,mime_type,size_bytes,status
   )
 `;
@@ -132,6 +135,7 @@ function mapEpisodeRecord(row) {
     durationSeconds: row.duration_seconds,
     artworkAssetId: row.artwork_asset_id,
     audioAssetId: row.audio_asset_id,
+    videoAssetId: row.video_asset_id,
     status: row.status,
     featuredRank: row.featured_rank,
     archivedAt: row.archived_at,
@@ -149,6 +153,7 @@ function mapEpisodeRecord(row) {
       : null,
     artwork: mapMediaAsset(row.artwork, "image"),
     audio: mapMediaAsset(row.audio, "audio"),
+    video: mapMediaAsset(row.video, "video"),
   };
 }
 
@@ -156,7 +161,7 @@ function mapMediaAsset(asset, expectedKind) {
   if (!asset || asset.media_kind !== expectedKind) return null;
 
   const publishedBucket =
-    expectedKind === "image" ? "published-images" : "published-audio";
+    expectedKind === "image" ? "published-images" : expectedKind === "audio" ? "published-audio" : "published-videos";
   const isPublic =
     asset.status === "published" && asset.bucket_id === publishedBucket;
 
@@ -175,4 +180,36 @@ function mapMediaAsset(asset, expectedKind) {
           .getPublicUrl(asset.object_path).data?.publicUrl ?? null
       : null,
   };
+}
+
+export async function deletePodcastEpisode(episodeId) {
+  const supabase = getSupabaseClient();
+
+  const { data: episode, error: fetchError } = await supabase
+    .from("podcast_episodes")
+    .select("artwork_asset_id,audio_asset_id,video_asset_id")
+    .eq("id", episodeId)
+    .maybeSingle();
+
+  if (fetchError) throw fetchError;
+  if (!episode) throw new Error("Podcast episode not found.");
+
+  const { error } = await supabase
+    .from("podcast_episodes")
+    .delete()
+    .eq("id", episodeId);
+
+  if (error) throw error;
+
+  const assetIds = [
+    episode.artwork_asset_id,
+    episode.audio_asset_id,
+    episode.video_asset_id,
+  ].filter(Boolean);
+
+  if (assetIds.length > 0) {
+    await supabase.from("media_assets").delete().in("id", assetIds);
+  }
+
+  return { deletedId: episodeId };
 }

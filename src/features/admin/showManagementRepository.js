@@ -1,11 +1,14 @@
 import { getSupabaseClient } from "../../lib/supabaseClient";
 
 const SHOW_COLUMNS = `
-  id,title,slug,description,broadcast_type,azuracast_playlist,presenter_id,artwork_asset_id,featured_rank,
+  id,title,slug,description,broadcast_type,azuracast_playlist,presenter_id,artwork_asset_id,video_asset_id,featured_rank,
   status,published_at,archived_at,updated_at,
   presenter:presenters!shows_presenter_id_fkey(name,status,published_at,archived_at),
   artwork:media_assets!shows_artwork_asset_id_fkey(
     id,bucket_id,object_path,media_kind,alt_text,status
+  ),
+  video:media_assets!shows_video_asset_id_fkey(
+    id,bucket_id,object_path,media_kind,mime_type,size_bytes,status
   ),
   schedules:show_schedules!show_schedules_show_id_fkey(
     id,slot_order,days,start_time,end_time,timezone,is_active
@@ -46,6 +49,7 @@ function showValuesForDatabase(values, hasBroadcastColumns) {
   const legacyValues = { ...values };
   delete legacyValues.broadcast_type;
   delete legacyValues.azuracast_playlist;
+  delete legacyValues.video_asset_id;
   return legacyValues;
 }
 
@@ -289,6 +293,15 @@ function mapShowRecord(row) {
           .from("published-images")
           .getPublicUrl(artwork.object_path).data?.publicUrl ?? null
       : null;
+  const video = row.video;
+  const videoUrl =
+    video?.status === "published" &&
+    video.bucket_id === "published-videos" &&
+    video.media_kind === "video"
+      ? getSupabaseClient().storage
+          .from("published-videos")
+          .getPublicUrl(video.object_path).data?.publicUrl ?? null
+      : null;
 
   return {
     id: row.id,
@@ -298,11 +311,13 @@ function mapShowRecord(row) {
     broadcastType: row.broadcast_type ?? "",
     azuracastPlaylist: row.azuracast_playlist ?? "",
     presenterId: row.presenter_id,
-    presenterName: row.presenter?.name ?? null,
     artworkAssetId: row.artwork_asset_id,
+    videoAssetId: row.video_asset_id,
     artworkStatus: artwork?.status ?? null,
     artworkUrl,
     artworkAlt: artwork?.alt_text ?? "",
+    videoStatus: video?.status ?? null,
+    videoUrl,
     featuredRank: row.featured_rank,
     status: row.status,
     publishedAt: row.published_at,
@@ -346,4 +361,32 @@ async function fetchAllRows(createQuery) {
     rows.push(...(data ?? []));
     if (rows.length >= count || (data ?? []).length < pageSize) return rows;
   }
+}
+
+export async function deleteShow(showId) {
+  const supabase = getSupabaseClient();
+
+  const { data: show, error: fetchError } = await supabase
+    .from("shows")
+    .select("artwork_asset_id,video_asset_id")
+    .eq("id", showId)
+    .maybeSingle();
+
+  if (fetchError) throw fetchError;
+  if (!show) throw new Error("Show not found.");
+
+  const { error } = await supabase.from("shows").delete().eq("id", showId);
+
+  if (error) throw error;
+
+  const assetIds = [
+    show.artwork_asset_id,
+    show.video_asset_id,
+  ].filter(Boolean);
+
+  if (assetIds.length > 0) {
+    await supabase.from("media_assets").delete().in("id", assetIds);
+  }
+
+  return { deletedId: showId };
 }

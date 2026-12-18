@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAdminAuth } from "./adminAuthContext";
 import {
   createShow,
+  deleteShow,
   getAvailablePresenters,
   listShows,
   saveShowSchedules,
@@ -11,9 +12,13 @@ import {
 } from "./showManagementRepository";
 import {
   getShowArtworkUrl,
+  getShowVideoUrl,
   publishShowArtwork,
+  publishShowVideo,
   uploadShowArtwork,
+  uploadShowVideo,
   validateShowArtwork,
+  validateShowVideo,
 } from "./showMediaApi";
 import "./show-management.css";
 
@@ -45,6 +50,9 @@ export default function ShowManagementPage() {
   const canArchive = hasPermission("archive");
   const canUploadArtwork = hasPermission("create", "media");
   const canPublishArtwork = hasPermission("publish", "media");
+  const canUploadVideo = hasPermission("create", "media");
+  const canPublishVideo = hasPermission("publish", "media");
+  const canDelete = hasPermission("manage");
 
   const [shows, setShows] = useState([]);
   const [presenters, setPresenters] = useState([]);
@@ -188,6 +196,31 @@ export default function ShowManagementPage() {
     }
   }
 
+  async function handleDeleteShow(show) {
+    if (!canDelete) return;
+    if (
+      !window.confirm(
+        `Permanently delete "${show.title}"? This removes the show and its associated artwork/video. This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setBusyShowId(show.id);
+    setActionError("");
+    setNotice("");
+    try {
+      await deleteShow(show.id);
+      setNotice(`“${show.title}” was permanently deleted.`);
+      refresh();
+    } catch (deleteError) {
+      setActionError(
+        getErrorMessage(deleteError, "Could not delete show."),
+      );
+    } finally {
+      setBusyShowId("");
+    }
+  }
+
   async function handleArtworkPublish(show) {
     if (!canPublishArtwork || !show.artworkAssetId) return;
     setBusyShowId(show.id);
@@ -200,6 +233,24 @@ export default function ShowManagementPage() {
     } catch (publishError) {
       setActionError(
         getErrorMessage(publishError, "Could not publish show artwork."),
+      );
+    } finally {
+      setBusyShowId("");
+    }
+  }
+
+  async function handleVideoPublish(show) {
+    if (!canPublishVideo || !show.videoAssetId) return;
+    setBusyShowId(show.id);
+    setActionError("");
+    setNotice("");
+    try {
+      await publishShowVideo(show.videoAssetId);
+      setNotice("Video published. It is now available to the show.");
+      refresh();
+    } catch (publishError) {
+      setActionError(
+        getErrorMessage(publishError, "Could not publish show video."),
       );
     } finally {
       setBusyShowId("");
@@ -322,11 +373,14 @@ export default function ShowManagementPage() {
               <ShowCard
                 busy={busyShowId === show.id}
                 canArchive={canArchive}
+                canDelete={canDelete}
                 canEdit={canEdit}
                 canPublish={canPublish}
                 canPublishArtwork={canPublishArtwork}
+                canPublishVideo={canPublishVideo}
                 key={show.id}
                 onArtworkPublish={() => void handleArtworkPublish(show)}
+                onDelete={() => void handleDeleteShow(show)}
                 onEdit={() => {
                   setNotice("");
                   setEditor({ show });
@@ -334,6 +388,7 @@ export default function ShowManagementPage() {
                 onStatusChange={(nextStatus) =>
                   void handleStatusChange(show, nextStatus)
                 }
+                onVideoPublish={() => void handleVideoPublish(show)}
                 show={show}
               />
             ))}
@@ -367,20 +422,22 @@ export default function ShowManagementPage() {
       )}
 
       {editor && (
-        <ShowEditor
-          canCreate={canCreate}
-          canEdit={canEdit}
-          canPublish={canPublish}
-          canUploadArtwork={canUploadArtwork}
-          canPublishArtwork={canPublishArtwork}
-          key={editorKey}
-          onCancel={() => setEditor(null)}
-          onSaved={handleSaved}
-          presenters={presenterOptions}
-          presenterError={presenterError}
-          presentersLoading={presentersLoading}
-          show={editor.show}
-        />
+          <ShowEditor
+            canCreate={canCreate}
+            canEdit={canEdit}
+            canPublish={canPublish}
+            canUploadArtwork={canUploadArtwork}
+            canUploadVideo={canUploadVideo}
+            canPublishArtwork={canPublishArtwork}
+            canPublishVideo={canPublishVideo}
+            key={editorKey}
+            onCancel={() => setEditor(null)}
+            onSaved={handleSaved}
+            presenters={presenterOptions}
+            presenterError={presenterError}
+            presentersLoading={presentersLoading}
+            show={editor.show}
+          />
       )}
     </section>
   );
@@ -389,12 +446,16 @@ export default function ShowManagementPage() {
 function ShowCard({
   busy,
   canArchive,
+  canDelete,
   canEdit,
   canPublish,
   canPublishArtwork,
+  canPublishVideo,
   onArtworkPublish,
+  onDelete,
   onEdit,
   onStatusChange,
+  onVideoPublish,
   show,
 }) {
   return (
@@ -464,6 +525,18 @@ function ShowCard({
                 Publish artwork
               </button>
             )}
+          {show.status === "draft" &&
+            show.videoStatus === "draft" &&
+            canPublishVideo && (
+              <button
+                className="show-management__secondary-action"
+                disabled={busy}
+                onClick={onVideoPublish}
+                type="button"
+              >
+                Publish video
+              </button>
+            )}
           {show.status === "published" && canPublish && (
             <button
               className="show-management__secondary-action"
@@ -494,6 +567,16 @@ function ShowCard({
               Archive
             </button>
           )}
+          {canDelete && (
+            <button
+              className="show-management__secondary-action show-management__delete"
+              disabled={busy}
+              onClick={() => onDelete(show)}
+              type="button"
+            >
+              Delete permanently
+            </button>
+          )}
         </div>
       </div>
     </article>
@@ -505,7 +588,9 @@ function ShowEditor({
   canEdit,
   canPublish,
   canUploadArtwork,
+  canUploadVideo,
   canPublishArtwork,
+  canPublishVideo,
   onCancel,
   onSaved,
   presenters,
@@ -523,6 +608,7 @@ function ShowEditor({
     presenterId: show?.presenterId ?? "",
     artworkAssetId: show?.artworkAssetId ?? "",
     artworkAlt: show?.artworkAlt ?? "",
+    videoAssetId: show?.videoAssetId ?? "",
     featuredRank:
       show?.featuredRank === null || show?.featuredRank === undefined
         ? ""
@@ -543,6 +629,13 @@ function ShowEditor({
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [uploadMessage, setUploadMessage] = useState("");
+  const [videoFile, setVideoFile] = useState(null);
+  const [videoUploadKey, setVideoUploadKey] = useState("");
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState("");
+  const [uploadedVideoAsset, setUploadedVideoAsset] = useState(null);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [videoUploadError, setVideoUploadError] = useState("");
+  const [videoUploadMessage, setVideoUploadMessage] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -556,27 +649,58 @@ function ShowEditor({
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  useEffect(() => {
+    if (!videoFile) {
+      setVideoPreviewUrl("");
+      return undefined;
+    }
+    const url = URL.createObjectURL(videoFile);
+    setVideoPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [videoFile]);
+
   const artworkUrl =
     previewUrl ||
     getShowArtworkUrl(uploadedAsset) ||
     (!values.artworkAssetId || uploadedAsset
       ? null
       : show?.artworkUrl || null);
+  const videoUrl =
+    videoPreviewUrl ||
+    getShowVideoUrl(uploadedVideoAsset) ||
+    (!values.videoAssetId || uploadedVideoAsset
+      ? null
+      : show?.videoUrl || null);
   const selectedArtworkIsPublished = uploadedAsset
     ? uploadedAsset.status === "published" &&
       uploadedAsset.bucket === "published-images"
     : show?.artworkAssetId === values.artworkAssetId &&
       show?.artworkStatus === "published";
+  const selectedVideoIsPublished = uploadedVideoAsset
+    ? uploadedVideoAsset.status === "published" &&
+      uploadedVideoAsset.bucket === "published-videos"
+    : show?.videoAssetId === values.videoAssetId &&
+      show?.videoStatus === "published";
   const showNeedsPublishedArtwork =
     show?.status === "published" &&
     values.artworkAssetId &&
     !selectedArtworkIsPublished;
+  const showNeedsPublishedVideo =
+    show?.status === "published" &&
+    values.videoAssetId &&
+    !selectedVideoIsPublished;
   const cannotPublishNewShowArtwork =
     !show &&
     values.initialStatus === "published" &&
     values.artworkAssetId &&
     !selectedArtworkIsPublished &&
     !canPublishArtwork;
+  const cannotPublishNewShowVideo =
+    !show &&
+    values.initialStatus === "published" &&
+    values.videoAssetId &&
+    !selectedVideoIsPublished &&
+    !canPublishVideo;
 
   function changeValue(field, value) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -654,6 +778,32 @@ function ShowEditor({
     }
   }
 
+  async function handleVideoUpload() {
+    const validationMessage = validateShowVideo(videoFile);
+    if (validationMessage) {
+      setVideoUploadError(validationMessage);
+      return;
+    }
+    if (!canUploadVideo) {
+      setVideoUploadError("Your account does not have permission to upload media.");
+      return;
+    }
+
+    setUploadingVideo(true);
+    setVideoUploadError("");
+    setVideoUploadMessage("");
+    try {
+      const asset = await uploadShowVideo(videoFile, videoUploadKey);
+      setUploadedVideoAsset(asset);
+      changeValue("videoAssetId", asset.id);
+      setVideoUploadMessage("Video uploaded privately as a draft.");
+    } catch (uploadFailure) {
+      setVideoUploadError(getErrorMessage(uploadFailure, "Video upload failed."));
+    } finally {
+      setUploadingVideo(false);
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
@@ -669,7 +819,10 @@ function ShowEditor({
 
     const validationError = validateShowForm({
       file,
+      videoFile,
       schedules,
+      uploadedAsset,
+      uploadedVideoAsset,
       values,
     });
     if (validationError) {
@@ -683,9 +836,21 @@ function ShowEditor({
       );
       return;
     }
+    if (showNeedsPublishedVideo) {
+      setError(
+        "A published show cannot be changed to reference draft video. Return the show to draft before changing its video.",
+      );
+      return;
+    }
     if (cannotPublishNewShowArtwork) {
       setError(
         "Media publish permission is required to publish a show with newly uploaded draft artwork.",
+      );
+      return;
+    }
+    if (cannotPublishNewShowVideo) {
+      setError(
+        "Media publish permission is required to publish a show with newly uploaded draft video.",
       );
       return;
     }
@@ -706,6 +871,7 @@ function ShowEditor({
         azuracast_playlist: values.azuracastPlaylist.trim() || null,
         presenter_id: values.presenterId || null,
         artwork_asset_id: values.artworkAssetId || null,
+        video_asset_id: values.videoAssetId || null,
       };
       if (isEditing) {
         showValues.featured_rank =
@@ -739,6 +905,16 @@ function ShowEditor({
           } catch (publishError) {
             onSaved(
               `Show saved as a draft with private artwork, but artwork publishing failed: ${getErrorMessage(publishError, "request failed")}`,
+            );
+            return;
+          }
+        }
+        if (uploadedVideoAsset?.status === "draft") {
+          try {
+            await publishShowVideo(uploadedVideoAsset.id);
+          } catch (publishError) {
+            onSaved(
+              `Show saved as a draft with private video, but video publishing failed: ${getErrorMessage(publishError, "request failed")}`,
             );
             return;
           }
@@ -993,7 +1169,7 @@ function ShowEditor({
             {values.artworkAssetId && (
               <button
                 className="admin-text-button"
-                disabled={saving || uploading}
+            disabled={saving || uploading || uploadingVideo}
                 onClick={() => {
                   changeValue("artworkAssetId", "");
                   setUploadedAsset(null);
@@ -1007,6 +1183,87 @@ function ShowEditor({
               </button>
             )}
             {show?.artworkAssetId && !values.artworkAssetId && (
+              <p className="admin-inline-state">
+                The existing media asset is retained; only this show assignment will be removed.
+              </p>
+            )}
+          </fieldset>
+
+          <fieldset className="show-editor__media">
+            <legend>Video</legend>
+            {videoUrl ? (
+              <video
+                className="show-editor__video-preview"
+                controls
+                poster={show.artworkUrl || undefined}
+                src={videoUrl}
+              />
+            ) : (
+              <p className="admin-muted">No video selected.</p>
+            )}
+            <label className="admin-field" htmlFor="show-video-file">
+              <span>Choose a video (500 MiB maximum)</span>
+              <input
+                accept="video/mp4,video/webm,video/ogg,video/quicktime"
+                disabled={uploadingVideo}
+                id="show-video-file"
+                onChange={(event) => {
+                  const selectedFile = event.target.files?.[0];
+                  if (!selectedFile) return;
+                  setVideoFile(selectedFile);
+                  setVideoUploadKey(crypto.randomUUID());
+                  setUploadedVideoAsset(null);
+                  setVideoUploadError("");
+                  setVideoUploadMessage("");
+                }}
+                type="file"
+              />
+            </label>
+            {videoFile && (
+              <button
+                className="show-management__secondary-action"
+                disabled={uploadingVideo || !canUploadVideo || Boolean(uploadedVideoAsset)}
+                onClick={() => void handleVideoUpload()}
+                type="button"
+              >
+                {uploadingVideo ? "Uploading…" : uploadedVideoAsset ? "Video uploaded" : "Upload video"}
+              </button>
+            )}
+            {!canUploadVideo && videoFile && (
+              <small>Your account does not have media upload permission.</small>
+            )}
+            {uploadedVideoAsset?.status === "draft" && (
+              <small>
+                Video remains private until it is saved to a draft show and published by an administrator with media publish permission.
+              </small>
+            )}
+            {videoUploadError && (
+              <p className="admin-alert" role="alert">
+                {videoUploadError}
+              </p>
+            )}
+            {videoUploadMessage && (
+              <p className="show-editor__upload-message" role="status">
+                {videoUploadMessage}
+              </p>
+            )}
+            {values.videoAssetId && (
+              <button
+                className="admin-text-button"
+                disabled={saving || uploadingVideo}
+                onClick={() => {
+                  changeValue("videoAssetId", "");
+                  setUploadedVideoAsset(null);
+                  setVideoFile(null);
+                  setVideoUploadError("");
+                  setVideoUploadMessage("");
+                }}
+                type="button"
+              >
+                Remove video from this show
+              </button>
+            )}
+            {show?.videoAssetId && !values.videoAssetId && (
               <p className="admin-inline-state">
                 The existing media asset is retained; only this show assignment will be removed.
               </p>
@@ -1114,7 +1371,7 @@ function ShowEditor({
             </button>
             <button
               className="admin-button"
-              disabled={saving || uploading}
+              disabled={saving || uploading || uploadingVideo}
               type="submit"
             >
               {saving ? "Saving…" : isEditing ? "Save changes" : "Create show"}
@@ -1126,7 +1383,7 @@ function ShowEditor({
   );
 }
 
-function validateShowForm({ file, uploadedAsset, schedules, values }) {
+function validateShowForm({ file, videoFile, uploadedAsset, uploadedVideoAsset, schedules, values }) {
   const title = values.title.trim();
   const slug = values.slug.trim();
   if (!title || title.length > 200) {
@@ -1137,6 +1394,9 @@ function validateShowForm({ file, uploadedAsset, schedules, values }) {
   }
   if (file && !uploadedAsset) {
     return validateShowArtwork(file) || "Upload the selected artwork before saving.";
+  }
+  if (videoFile && !uploadedVideoAsset) {
+    return validateShowVideo(videoFile) || "Upload the selected video before saving.";
   }
   if (values.featuredRank !== "") {
     const rank = Number(values.featuredRank);

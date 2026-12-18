@@ -198,6 +198,56 @@
   margin-top: var(--space-2);
 }
 
+.playback-mode-toggle {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.playback-mode__button {
+  min-height: 2.75rem;
+  border: 1px solid #c8102e;
+  background: transparent;
+  padding: 0.7rem 0.9rem;
+  color: #c8102e;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.playback-mode__button:hover {
+  background: #c8102e;
+  color: #ffffff;
+}
+
+.playback-mode__button--active {
+  background: #c8102e;
+  color: #ffffff;
+}
+
+.podcast-detail__video-playback {
+  margin-top: var(--space-4);
+  width: 100%;
+}
+
+.podcast-detail__video {
+  width: 100%;
+  max-width: 48rem;
+  height: auto;
+  background: #000000;
+  border-radius: var(--radius-md);
+}
+
+.podcast-detail__video-note {
+  margin: var(--space-2) 0 0;
+  color: #a3a3a3;
+  font-size: var(--type-sm);
+}
+
 .episode-play-button {
   display: inline-flex;
   min-height: 2.75rem;
@@ -331,6 +381,20 @@
   font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 0.08em;
+}
+
+.episode-card__video-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  border: 1px solid #c8102e;
+  color: #c8102e;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .episode-card__details span {
