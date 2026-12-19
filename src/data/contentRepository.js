@@ -36,6 +36,20 @@ const PODCAST_EPISODE_COLUMNS = `
   audio:media_assets!podcast_episodes_audio_asset_id_fkey(${MEDIA_ASSET_COLUMNS}),
   video:media_assets!podcast_episodes_video_asset_id_fkey(${MEDIA_ASSET_COLUMNS})
 `;
+
+// Fallback column set for databases where the video_asset_id column
+// (migration 20261218100001_shows_and_episodes_video_asset.sql) has not
+// been applied yet. The video FK relationship does not exist until then.
+const PODCAST_EPISODE_COLUMNS_WITHOUT_VIDEO = `
+  id,title,slug,description,category,published_at,duration_seconds,
+  featured_rank,status,archived_at,
+  podcast:podcasts!podcast_episodes_podcast_id_fkey(
+    id,title,status,published_at,archived_at,
+    artwork:media_assets!podcasts_artwork_asset_id_fkey(${MEDIA_ASSET_COLUMNS})
+  ),
+  artwork:media_assets!podcast_episodes_artwork_asset_id_fkey(${MEDIA_ASSET_COLUMNS}),
+  audio:media_assets!podcast_episodes_audio_asset_id_fkey(${MEDIA_ASSET_COLUMNS})
+`;
 const MIX_COLUMNS = `
   id,title,slug,dj_name,description,genre,released_at,duration_seconds,
   featured_rank,status,published_at,archived_at,
@@ -169,9 +183,7 @@ export async function getShowBySlug(slug) {
 }
 
 export async function getPodcastDirectory() {
-  const rows = await getPublishedRows(
-    "podcast_episodes",
-    PODCAST_EPISODE_COLUMNS,
+  const rows = await fetchPodcastEpisodeRows(
     addPodcastEpisodeFilters,
     (query) =>
       query
@@ -191,13 +203,49 @@ export async function getPodcastDirectory() {
 }
 
 export async function getPodcastEpisodeBySlug(slug) {
-  const row = await getPublishedRowBySlug(
-    "podcast_episodes",
-    PODCAST_EPISODE_COLUMNS,
+  const row = await fetchPodcastEpisodeRowBySlug(
     slug,
     addPodcastEpisodeFilters,
   );
   return row && isEligibleEpisode(row) ? mapPodcastEpisode(row) : null;
+}
+
+async function fetchPodcastEpisodeRows(filter, order) {
+  try {
+    return await getPublishedRows(
+      "podcast_episodes",
+      PODCAST_EPISODE_COLUMNS,
+      filter,
+      order,
+    );
+  } catch {
+    // video_asset_id column may not exist yet (migration 20261218100001 not applied).
+    return await getPublishedRows(
+      "podcast_episodes",
+      PODCAST_EPISODE_COLUMNS_WITHOUT_VIDEO,
+      filter,
+      order,
+    );
+  }
+}
+
+async function fetchPodcastEpisodeRowBySlug(slug, filter) {
+  try {
+    return await getPublishedRowBySlug(
+      "podcast_episodes",
+      PODCAST_EPISODE_COLUMNS,
+      slug,
+      filter,
+    );
+  } catch {
+    // video_asset_id column may not exist yet (migration 20261218100001 not applied).
+    return await getPublishedRowBySlug(
+      "podcast_episodes",
+      PODCAST_EPISODE_COLUMNS_WITHOUT_VIDEO,
+      slug,
+      filter,
+    );
+  }
 }
 
 export async function getMixDirectory() {
@@ -408,7 +456,7 @@ function mapPodcastEpisode(row) {
   const podcastArtwork = getPublicMediaUrl(row.podcast?.artwork, "image");
   const artworkUrl = episodeArtwork || podcastArtwork;
   const artwork = episodeArtwork ? row.artwork : row.podcast?.artwork;
-  const videoUrl = getPublicMediaUrl(row.video, "video");
+  const videoUrl = getPublicMediaUrl(row.video ?? null, "video");
 
   return {
     id: row.id,

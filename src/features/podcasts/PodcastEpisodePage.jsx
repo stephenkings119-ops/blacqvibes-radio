@@ -132,8 +132,7 @@ function PodcastEpisodePage() {
                     </button>
                   </div>
                 )}
-                {!episode.hasVideo && audioPlayback}
-                {episode.hasVideo && watchMode ? videoPlayback : audioPlayback}
+                {episode.hasVideo ? (watchMode ? videoPlayback : audioPlayback) : audioPlayback}
                 <Button to="/podcasts" variant="secondary">
                   ALL EPISODES
                 </Button>

@@ -29,6 +29,18 @@ function EpisodePlayButton({ episode }) {
     });
   }
 
+  function handleDownload() {
+    if (!audioUrl) return;
+    const link = document.createElement("a");
+    link.href = audioUrl;
+    link.download = `${episode.title.replace(/[^a-z0-9]+/gi, "_")}.mp3`;
+    link.target = "_blank";
+    link.rel = "noreferrer noopener";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
   const label = !audioUrl
     ? "AUDIO UNAVAILABLE"
     : isMuted
@@ -40,29 +52,45 @@ function EpisodePlayButton({ episode }) {
           : "PLAY EPISODE";
 
   return (
-    <button
-      aria-label={
-        !audioUrl
-          ? `Audio unavailable for ${episode.title}`
-          : isMuted
-            ? `Unmute ${episode.title}`
-            : isPlayingCurrentEpisode
-              ? `Mute ${episode.title}`
-              : isCurrentEpisode
-                ? `Resume ${episode.title}`
-                : `Play ${episode.title}`
-      }
-      className="episode-play-button"
-      disabled={disabled}
-      onClick={isPlayingCurrentEpisode ? toggleMute : handlePlay}
-      title={!audioUrl ? "No audio source has been provided" : undefined}
-      type="button"
-    >
-      <span aria-hidden="true">
-        {isMuted ? "🔇" : isPlayingCurrentEpisode ? "🔊" : "▶"}
-      </span>
-      {label}
-    </button>
+    <div className="episode-play-group">
+      <button
+        aria-label={
+          !audioUrl
+            ? `Audio unavailable for ${episode.title}`
+            : isMuted
+              ? `Unmute ${episode.title}`
+              : isPlayingCurrentEpisode
+                ? `Mute ${episode.title}`
+                : isCurrentEpisode
+                  ? `Resume ${episode.title}`
+                  : `Play ${episode.title}`
+        }
+        className="episode-play-button"
+        disabled={disabled}
+        onClick={isPlayingCurrentEpisode ? toggleMute : handlePlay}
+        title={!audioUrl ? "No audio source has been provided" : undefined}
+        type="button"
+      >
+        <span aria-hidden="true">
+          {isMuted ? "🔇" : isPlayingCurrentEpisode ? "🔊" : "▶"}
+        </span>
+        {label}
+      </button>
+      {audioUrl && (
+        <a
+          href={audioUrl}
+          download={`${episode.title.replace(/[^a-z0-9]+/gi, "_")}.mp3`}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="episode-download-button"
+          aria-label={`Download ${episode.title}`}
+          title="Download episode"
+        >
+          <span aria-hidden="true">⬇</span>
+          <span>DOWNLOAD</span>
+        </a>
+      )}
+    </div>
   );
 }
 
