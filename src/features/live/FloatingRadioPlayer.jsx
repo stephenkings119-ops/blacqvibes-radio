@@ -109,6 +109,9 @@ function FloatingRadioPlayer() {
         type="button"
       >
         <span aria-hidden="true">{isMuted ? "🔇" : isMediaPlaying ? "🔊" : "▶"}</span>
+        <span className="radio-player__play-label">
+          {isMuted ? "UNMUTE" : isMediaPlaying ? "MUTE" : "PLAY"}
+        </span>
       </button>
 
       <button

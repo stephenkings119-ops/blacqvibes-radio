@@ -83,15 +83,22 @@
 }
 
 .radio-player__play {
-  display: grid;
-  width: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
   height: 2.75rem;
-  place-items: center;
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-crimson);
   color: var(--color-white);
-  font-size: 0.95rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
   transition:
     background-color var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
@@ -186,8 +193,10 @@
   }
 
   .radio-player__play {
-    width: 2.5rem;
+    min-width: 2.5rem;
     height: 2.5rem;
+    font-size: 0.65rem;
+    padding: 0 var(--space-2);
   }
 
   .radio-player__expand {
@@ -245,5 +254,12 @@
 
   .radio-player__status {
     display: none;
+  }
+
+  .radio-player__play {
+    min-width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0.6rem;
+    padding: 0 var(--space-2);
   }
 }

@@ -135,22 +135,9 @@ export function RadioPlayerProvider({ children }) {
           if (broadcast.mode === "music") {
             setNowPlaying({
               mode: "music",
-              title: broadcast.song?.title || null,
-              artist: broadcast.song?.artist || null,
-              artworkUrl: broadcast.song?.artworkUrl || null,
-            });
-          } else {
-            setNowPlaying({
-              mode: broadcast.mode,
-              title: broadcast.programme?.title || null,
-              artist: broadcast.presenter,
-              artworkUrl: broadcast.programme?.artworkUrl || broadcast.song?.artworkUrl || null,
-              description: broadcast.programme?.description || null,
-              presenter: broadcast.presenter,
-              programmeArtworkUrl: broadcast.programme?.artworkUrl || null,
-              programmeDescription: broadcast.programme?.description || null,
-              programmeTitle: broadcast.programme?.title || null,
-              songArtist: broadcast.song?.artist || null,
+              title: broadcast.artist || null,
+              artist: broadcast.presenter || null,
+              artworkUrl: broadcast.artworkUrl || null,
               songTitle: broadcast.song?.title || null,
             });
           }
@@ -306,7 +293,6 @@ export function RadioPlayerProvider({ children }) {
           )
         }
         onError={() => setPlaybackState("offline")}
-        onMute={handleMute}
         onPlaying={() => setPlaybackState("playing")}
         onWaiting={() => setPlaybackState("connecting")}
         preload="none"
