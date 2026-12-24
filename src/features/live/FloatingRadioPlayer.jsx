@@ -28,14 +28,8 @@ function FloatingRadioPlayer() {
         ? "DJ MIX"
         : siteConfig.brand.stationName;
 
-  const displayTitle = nowPlaying?.title
-    || (nowPlaying?.mode === "live" ? "Live broadcast" : null)
-    || "Track title unavailable";
-  const displayArtist = nowPlaying?.mode === "recorded"
-    ? (nowPlaying.presenter ? `Recorded show · ${nowPlaying.presenter}` : "Recorded show")
-    : nowPlaying?.mode === "live"
-      ? (nowPlaying.artist || "Live show")
-      : nowPlaying?.artist || "Artist metadata unavailable";
+  const displayTitle = nowPlaying?.title || null;
+  const displayArtist = nowPlaying?.artist || nowPlaying?.presenter || null;
 
   function handleVolumeChange(event) {
     setVolume(Number(event.currentTarget.value));
@@ -57,12 +51,16 @@ function FloatingRadioPlayer() {
         <span className="radio-player__station">
           {stationLabel}
         </span>
-        <span className="radio-player__title">
-          {displayTitle}
-        </span>
-        <span className="radio-player__artist">
-          {displayArtist}
-        </span>
+        {displayTitle && (
+          <span className="radio-player__title">
+            {displayTitle}
+          </span>
+        )}
+        {displayArtist && (
+          <span className="radio-player__artist">
+            {displayArtist}
+          </span>
+        )}
       </div>
 
       <StatusBadge
