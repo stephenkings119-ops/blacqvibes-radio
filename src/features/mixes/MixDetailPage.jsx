@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Container from "../../components/ui/Container";
-import { ContentError, ContentLoading } from "../../components/ui/ContentState";
+import { ContentError } from "../../components/ui/ContentState";
+import GlobalLoadingScreen from "../../components/ui/GlobalLoadingScreen";
 import { siteConfig } from "../../config/site";
 import { getMixBySlug } from "../../data/contentRepository";
 import useContentQuery from "../../data/useContentQuery";
@@ -23,7 +24,7 @@ function MixDetailPage() {
       <div className="mixes-page">
         <section className="mix-detail mix-detail--unavailable">
           <Container className="mix-detail__content">
-            {isLoading ? <ContentLoading /> : <ContentError onRetry={retry} />}
+            {isLoading ? <GlobalLoadingScreen /> : <ContentError onRetry={retry} />}
           </Container>
         </section>
       </div>

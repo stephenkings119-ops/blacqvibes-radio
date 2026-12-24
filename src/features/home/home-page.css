@@ -1,6 +1,6 @@
 .home-page {
-  --home-background: #080808;
-  --home-card: #171717;
+  --home-background: #121212;
+  --home-card: #1a1a1a;
   --home-red: #c8102e;
   --home-red-hover: #e01638;
   --home-white: #ffffff;
@@ -11,6 +11,16 @@
   overflow: hidden;
   background: var(--home-background);
   color: var(--home-white);
+}
+
+.home-page::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 80% 60% at 85% 90%, rgb(200 16 46 / 10%), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 10% 10%, rgb(200 16 46 / 6%), transparent 50%);
+  content: "";
 }
 
 .home-page .button--primary {
@@ -40,18 +50,18 @@
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 70% 55% at 78% 88%, rgb(200 16 46 / 26%), transparent 65%),
-    radial-gradient(ellipse 55% 40% at 8% 6%, rgb(200 16 46 / 12%), transparent 60%),
-    linear-gradient(160deg, #141414 0%, var(--home-background) 55%, #12050a 100%);
+    radial-gradient(ellipse 70% 55% at 78% 88%, rgb(200 16 46 / 20%), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 8% 6%, rgb(200 16 46 / 10%), transparent 60%),
+    linear-gradient(160deg, #1a1a1a 0%, var(--home-background) 55%, #141414 100%);
 }
 
 .home-hero__artwork::after {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(8 8 8 / 97%), rgb(8 8 8 / 82%) 52%, rgb(8 8 8 / 46%)),
+    linear-gradient(90deg, rgb(18 18 18 / 97%), rgb(18 18 18 / 82%) 52%, rgb(18 18 18 / 46%)),
     linear-gradient(0deg, var(--home-background), transparent 38%),
-    linear-gradient(180deg, rgb(8 8 8 / 55%), transparent 30%);
+    linear-gradient(180deg, rgb(18 18 18 / 55%), transparent 30%);
   content: "";
 }
 
@@ -181,7 +191,7 @@
   margin: var(--space-2) 0 0;
   border: 1px solid var(--home-border);
   border-radius: var(--radius-pill);
-  background: rgb(8 8 8 / 72%);
+  background: rgb(18 18 18 / 72%);
   padding: var(--space-2) var(--space-4);
   backdrop-filter: blur(6px);
 }
@@ -261,7 +271,7 @@
 .home-section--presenters,
 .home-section--mixes,
 .home-section--news {
-  background: #0e0e0e;
+  background: #161616;
 }
 
 .home-section__inner {
@@ -338,7 +348,7 @@
   display: block;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  background: #111111;
+  background: #1a1a1a;
 }
 
 .home-feature-card__media img {
@@ -429,7 +439,7 @@
 
 .home-page .media-card__artwork {
   aspect-ratio: 1;
-  background: #111111;
+  background: #1a1a1a;
 }
 
 .home-card-grid--presenters .media-card__artwork {
@@ -467,15 +477,15 @@
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 65% 60% at 50% 115%, rgb(200 16 46 / 30%), transparent 65%),
-    radial-gradient(ellipse 45% 35% at 12% 0%, rgb(200 16 46 / 12%), transparent 60%),
+    radial-gradient(ellipse 65% 60% at 50% 115%, rgb(200 16 46 / 20%), transparent 65%),
+    radial-gradient(ellipse 45% 35% at 12% 0%, rgb(200 16 46 / 10%), transparent 60%),
     var(--home-background);
 }
 
 .home-cta__artwork::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(8 8 8 / 72%), rgb(8 8 8 / 42%) 50%, var(--home-background));
+  background: linear-gradient(180deg, rgb(18 18 18 / 72%), rgb(18 18 18 / 42%) 50%, var(--home-background));
   content: "";
 }
 

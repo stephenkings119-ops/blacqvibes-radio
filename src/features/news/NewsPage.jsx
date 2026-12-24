@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Container from "../../components/ui/Container";
-import { ContentError, ContentLoading } from "../../components/ui/ContentState";
+import { ContentError } from "../../components/ui/ContentState";
+import GlobalLoadingScreen from "../../components/ui/GlobalLoadingScreen";
 import MediaCard from "../../components/ui/MediaCard";
 import SectionHeading from "../../components/ui/SectionHeading";
 import { siteConfig } from "../../config/site";
@@ -99,7 +100,7 @@ function NewsPage() {
       <div className="news-page">
         <section className="news-section">
           <Container className="news-section__inner">
-            {isLoading ? <ContentLoading /> : <ContentError onRetry={retry} />}
+            {isLoading ? <GlobalLoadingScreen /> : <ContentError onRetry={retry} />}
           </Container>
         </section>
       </div>

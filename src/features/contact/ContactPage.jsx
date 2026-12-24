@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import Button from "../../components/ui/Button";
 import Container from "../../components/ui/Container";
-import { ContentError, ContentLoading } from "../../components/ui/ContentState";
+import { ContentError } from "../../components/ui/ContentState";
+import GlobalLoadingScreen from "../../components/ui/GlobalLoadingScreen";
 import SectionHeading from "../../components/ui/SectionHeading";
 import SocialIcon from "../../components/ui/SocialIcon.jsx";
 import { useSiteSettings } from "../../data/siteSettingsContext.js";
@@ -84,7 +85,7 @@ function ContactPage() {
       <div className="contact-page">
         <section className="contact-section">
           <Container className="contact-section__inner">
-            {isLoading ? <ContentLoading /> : <ContentError onRetry={retry} />}
+            {isLoading ? <GlobalLoadingScreen /> : <ContentError onRetry={retry} />}
           </Container>
         </section>
       </div>

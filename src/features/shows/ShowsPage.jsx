@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Container from "../../components/ui/Container";
-import { ContentError, ContentLoading } from "../../components/ui/ContentState";
+import { ContentError } from "../../components/ui/ContentState";
+import GlobalLoadingScreen from "../../components/ui/GlobalLoadingScreen";
 import SectionHeading from "../../components/ui/SectionHeading";
 import { getShowDirectory } from "../../data/contentRepository";
 import useContentQuery from "../../data/useContentQuery";
@@ -82,7 +83,7 @@ function ShowsPage() {
       <div className="shows-page">
         <section className="shows-section">
           <Container className="shows-section__inner">
-            {isLoading ? <ContentLoading /> : <ContentError onRetry={retry} />}
+            {isLoading ? <GlobalLoadingScreen /> : <ContentError onRetry={retry} />}
           </Container>
         </section>
       </div>

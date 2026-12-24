@@ -2,7 +2,8 @@ import { Link, useParams } from "react-router-dom";
 import { useState } from "react";
 import Button from "../../components/ui/Button";
 import Container from "../../components/ui/Container";
-import { ContentError, ContentLoading } from "../../components/ui/ContentState";
+import { ContentError } from "../../components/ui/ContentState";
+import GlobalLoadingScreen from "../../components/ui/GlobalLoadingScreen";
 import { siteConfig } from "../../config/site";
 import { getPodcastEpisodeBySlug } from "../../data/contentRepository";
 import useContentQuery from "../../data/useContentQuery";
@@ -25,7 +26,7 @@ function PodcastEpisodePage() {
       <div className="podcasts-page">
         <section className="podcast-detail podcast-detail--unavailable">
           <Container className="podcast-detail__content">
-            {isLoading ? <ContentLoading /> : <ContentError onRetry={retry} />}
+            {isLoading ? <GlobalLoadingScreen /> : <ContentError onRetry={retry} />}
           </Container>
         </section>
       </div>

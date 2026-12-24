@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { RouterProvider } from "react-router-dom";
 import { router } from "./app/router";
-import BrandedLoadingScreen from "./features/pwa/BrandedLoadingScreen";
+import GlobalLoadingScreen from "./components/ui/GlobalLoadingScreen";
 
 function App() {
   const [isInitialized, setIsInitialized] = useState(false);
@@ -10,7 +10,7 @@ function App() {
 
   useEffect(() => {
     // Mark the app as initialized once React hydration and route setup complete.
-    // The branded loading screen shows during genuine initial load only.
+    // The global loading screen shows during genuine initial load only.
     const timer = setTimeout(() => {
       setIsInitialized(true);
     }, 0);
@@ -28,12 +28,12 @@ function App() {
   }, []);
 
   if (!isInitialized && !loadError) {
-    return <BrandedLoadingScreen />;
+    return <GlobalLoadingScreen />;
   }
 
   if (loadError) {
     return (
-      <BrandedLoadingScreen />
+      <GlobalLoadingScreen />
     );
   }
 

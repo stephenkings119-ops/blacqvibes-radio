@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Container from "../../components/ui/Container";
-import { ContentError, ContentLoading } from "../../components/ui/ContentState";
+import { ContentError } from "../../components/ui/ContentState";
+import GlobalLoadingScreen from "../../components/ui/GlobalLoadingScreen";
 import MediaCard from "../../components/ui/MediaCard";
 import SectionHeading from "../../components/ui/SectionHeading";
 import { useSiteSettings } from "../../data/siteSettingsContext.js";
@@ -328,7 +329,7 @@ function HomePage() {
     return (
       <div className="home-page">
         <Container>
-          <ContentLoading />
+          <GlobalLoadingScreen />
         </Container>
       </div>
     );

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Container from "../../components/ui/Container";
-import { ContentError, ContentLoading } from "../../components/ui/ContentState";
+import { ContentError } from "../../components/ui/ContentState";
+import GlobalLoadingScreen from "../../components/ui/GlobalLoadingScreen";
 import SectionHeading from "../../components/ui/SectionHeading";
 import { getMixDirectory } from "../../data/contentRepository";
 import useContentQuery from "../../data/useContentQuery";
@@ -107,7 +108,7 @@ function MixesPage() {
       <div className="mixes-page">
         <section className="mixes-section">
           <Container className="mixes-section__inner">
-            {isLoading ? <ContentLoading /> : <ContentError onRetry={retry} />}
+            {isLoading ? <GlobalLoadingScreen /> : <ContentError onRetry={retry} />}
           </Container>
         </section>
       </div>

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Container from "../../components/ui/Container";
-import { ContentError, ContentLoading } from "../../components/ui/ContentState";
+import { ContentError } from "../../components/ui/ContentState";
+import GlobalLoadingScreen from "../../components/ui/GlobalLoadingScreen";
 import SectionHeading from "../../components/ui/SectionHeading";
 import { getPodcastDirectory } from "../../data/contentRepository";
 import useContentQuery from "../../data/useContentQuery";
@@ -110,7 +111,7 @@ function PodcastsPage() {
       <div className="podcasts-page">
         <section className="podcasts-section">
           <Container className="podcasts-section__inner">
-            {isLoading ? <ContentLoading /> : <ContentError onRetry={retry} />}
+            {isLoading ? <GlobalLoadingScreen /> : <ContentError onRetry={retry} />}
           </Container>
         </section>
       </div>
